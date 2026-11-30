@@ -49,8 +49,13 @@ class SparBanner extends Model
         return $query->where('is_active', true);
     }
 
-    public function scopeForGroup($query, int $groupId)
+    /** A page opened before any pharmacy group exists has no group id yet: show no banners instead of crashing. */
+    public function scopeForGroup($query, ?int $groupId)
     {
+        if ($groupId === null) {
+            return $query->whereRaw('1 = 0');
+        }
+
         return $query->where('group_id', $groupId);
     }
 
