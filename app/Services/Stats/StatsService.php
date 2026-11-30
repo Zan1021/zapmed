@@ -245,7 +245,7 @@ class StatsService
 
         // Revenue by service line (net amount + entry count).
         $byServiceLine = \App\Models\FinanceRevenueEntry::query()
-            ->whereBetween('effective_date', [$from->toDateString(), $to->toDateString()])
+            ->between($from, $to)
             ->selectRaw("COALESCE(service_line, 'unspecified') as line, COALESCE(SUM(amount_cents),0) as total, COUNT(*) as cnt")
             ->groupBy('line')
             ->get()
@@ -254,12 +254,12 @@ class StatsService
 
         // Net revenue (sum of all signed entries — refunds already negative).
         $netCents = \App\Models\FinanceRevenueEntry::query()
-            ->whereBetween('effective_date', [$from->toDateString(), $to->toDateString()])
+            ->between($from, $to)
             ->sum('amount_cents');
 
         // Refunds/chargebacks/discounts total (stored negative → report as positive magnitude).
         $refundsCents = abs((int) \App\Models\FinanceRevenueEntry::query()
-            ->whereBetween('effective_date', [$from->toDateString(), $to->toDateString()])
+            ->between($from, $to)
             ->whereIn('kind', [\App\Enums\RevenueKind::Refund->value, \App\Enums\RevenueKind::Chargeback->value, \App\Enums\RevenueKind::Discount->value])
             ->sum('amount_cents'));
 

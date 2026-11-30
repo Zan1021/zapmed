@@ -71,6 +71,10 @@ class FinanceRevenueEntry extends Model
     /** @param  Builder<self>  $query */
     public function scopeBetween(Builder $query, \DateTimeInterface $since, \DateTimeInterface $until): Builder
     {
-        return $query->whereBetween('effective_date', [$since, $until]);
+        // effective_date is a calendar day; compare on the day so the last day of the range is included on every
+        // database (SQLite stores the value as 'Y-m-d 00:00:00', which a plain string comparison would drop).
+        return $query
+            ->whereDate('effective_date', '>=', $since->format('Y-m-d'))
+            ->whereDate('effective_date', '<=', $until->format('Y-m-d'));
     }
 }

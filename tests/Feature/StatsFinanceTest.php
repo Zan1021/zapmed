@@ -30,6 +30,23 @@ class StatsFinanceTest extends TestCase
         $this->finance = app(FinanceService::class);
     }
 
+    public function test_revenue_on_the_last_day_of_the_month_is_counted(): void
+    {
+        // Regression: on SQLite the day is stored as 'Y-m-d 00:00:00' and a string range check dropped the last day.
+        $this->travelTo(now()->setDate(2026, 11, 30)->setTime(14, 0));
+
+        $this->finance->recordRevenue(RevenueKind::CashCollected, 45000, now(), 'consult', 'weight-loss');
+        $this->finance->recordRevenue(RevenueKind::CashCollected, 10000, now()->startOfMonth(), 'consult', 'ed');
+
+        $m = $this->stats->finance('month');
+
+        $this->assertSame(45000, $m['by_service_line']['weight-loss']['amount_cents']);
+        $this->assertSame(55000, $m['net_cents']);
+        // A range that ends at midnight of the last day still includes that whole day.
+        $summary = $this->finance->revenueSummary(now()->startOfMonth(), now()->startOfDay());
+        $this->assertSame(55000, $summary[RevenueKind::CashCollected->value]['amount_cents']);
+    }
+
     public function test_revenue_by_service_line_and_net_and_refunds(): void
     {
         $this->finance->recordRevenue(RevenueKind::CashCollected, 45000, now(), 'consult', 'weight-loss');
