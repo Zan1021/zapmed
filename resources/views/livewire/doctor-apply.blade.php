@@ -118,8 +118,13 @@
                 </div>
 
                 <!-- Document Uploads -->
-                <div>
+                <div x-data="{ uploadError: false, uploading: false }"
+                     x-on:livewire-upload-start="uploading = true; uploadError = false"
+                     x-on:livewire-upload-finish="uploading = false"
+                     x-on:livewire-upload-error="uploading = false; uploadError = true">
                     <h3 class="text-lg font-semibold text-gray-900 mb-4 pb-2 border-b border-gray-100">Documents</h3>
+                    <p x-show="uploading" x-cloak class="text-sm text-gray-500 mb-3">Uploading your file...</p>
+                    <p x-show="uploadError" x-cloak class="text-sm text-red-600 mb-3">That file could not be uploaded. Please choose a smaller file (under 5MB), or take a lower-resolution photo, and try again.</p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">HPCSA Certificate *</label>
