@@ -9,6 +9,8 @@ use App\Enums\UserRole;
 use App\Services\Notifications\NotificationDispatcher;
 use App\Services\Notifications\OutboundMessage;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -44,36 +46,67 @@ class DoctorApplications extends Component
     {
         $application = DoctorApplication::findOrFail($id);
 
-        // Create user account
+        if (! $application->isPending()) {
+            session()->flash('error', "Dr. {$application->name}'s application has already been reviewed.");
+            $this->viewingId = null;
+
+            return;
+        }
+
+        // An account with this email (even a deleted one) blocks the new doctor account.
+        // Say so plainly instead of failing with a database error.
+        $emailTaken = User::withTrashed()
+            ->whereRaw('LOWER(email) = ?', [mb_strtolower($application->email)])
+            ->exists();
+
+        if ($emailTaken) {
+            session()->flash('error', "Cannot approve: an account with the email {$application->email} already exists. "
+                . 'Ask the applicant to apply with a different email, or change that account\'s role under Users.');
+            $this->viewingId = null;
+
+            return;
+        }
+
         $password = Str::random(16);
-        $user = User::create([
-            'first_name' => $application->first_name,
-            'last_name' => $application->last_name,
-            'email' => $application->email,
-            'phone' => $application->phone,
-            'role' => UserRole::Doctor,
-            'password' => Hash::make($password),
-            'email_verified_at' => now(),
-        ]);
 
-        // Create doctor profile
-        DoctorProfile::create([
-            'user_id' => $user->id,
-            'hpcsa_number' => $application->hpcsa_number,
-            'speciality' => $application->speciality,
-            'qualification' => $application->qualification,
-            'doctor_type' => $application->doctor_type,
-            'is_verified' => true,
-        ]);
+        // Account, profile and application status are saved together or not at all.
+        try {
+            DB::transaction(function () use ($application, $password) {
+                $user = User::create([
+                    'first_name' => $application->first_name,
+                    'last_name' => $application->last_name,
+                    'email' => $application->email,
+                    'phone' => $application->phone,
+                    'role' => UserRole::Doctor,
+                    'password' => Hash::make($password),
+                    // The password is emailed, so the doctor must set their own at first login.
+                    'must_change_password' => true,
+                    'two_factor_enabled' => (bool) config('operations.staff.require_two_factor'),
+                    'email_verified_at' => now(),
+                ]);
 
-        // Update application
-        $application->update([
-            'status' => 'approved',
-            'admin_notes' => $this->adminNotes,
-            'reviewed_at' => now(),
-            'reviewed_by' => auth()->id(),
-        ]);
+                DoctorProfile::create([
+                    'user_id' => $user->id,
+                    'hpcsa_number' => $application->hpcsa_number,
+                    'speciality' => $application->speciality,
+                    'qualification' => $application->qualification,
+                    'doctor_type' => $application->doctor_type,
+                    'is_verified' => true,
+                ]);
 
+                $application->update([
+                    'status' => 'approved',
+                    'admin_notes' => $this->adminNotes,
+                    'reviewed_at' => now(),
+                    'reviewed_by' => auth()->id(),
+                ]);
+            });
+        } catch (UniqueConstraintViolationException $e) {
+            session()->flash('error', "Cannot approve: this email or HPCSA number is already registered on another account.");
+            $this->viewingId = null;
+
+            return;
+        }
         // Send approval email with temporary password
         try {
             app(NotificationDispatcher::class)->sendVia(new OutboundMessage(
@@ -87,7 +120,7 @@ class DoctorApplications extends Component
                     "You can now log in with the following credentials:\n" .
                     "Email: {$application->email}\n" .
                     "Temporary Password: {$password}\n\n" .
-                    "Please change your password after your first login.\n\n" .
+                    "You will be asked to set your own password the first time you log in.\n\n" .
                     "After logging in, you'll be asked to set your availability schedule so patients can book consultations with you.\n\n" .
                     "Login here: " . url('/login') . "\n\n" .
                     "Welcome to the team!\n" .

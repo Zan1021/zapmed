@@ -36,6 +36,10 @@ return [
             'allowed_extensions' => ['png', 'jpg', 'jpeg', 'webp'],
             'max_kb' => 2048,
         ],
+
+        // When true, a doctor approved from an application gets two-factor login (SMS code) switched on.
+        // Leave false until the SMS provider key is set on the server, or doctors cannot log in.
+        'require_two_factor' => (bool) env('STAFF_REQUIRE_2FA', false),
     ],
 
     'tracking' => [

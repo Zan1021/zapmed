@@ -39,6 +39,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Apply 2FA check to all authenticated web routes
         $middleware->appendToGroup('web', \App\Http\Middleware\EnsureTwoFactorVerified::class);
+        // Accounts with an emailed temporary password must set their own first.
+        $middleware->appendToGroup('web', \App\Http\Middleware\EnsurePasswordChanged::class);
 
         $middleware->validateCsrfTokens(except: [
             'payment/notify', // PayFast ITN webhook

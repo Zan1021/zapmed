@@ -84,6 +84,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/languages', \App\Livewire\Admin\LanguageSettings::class)->name('admin.languages');
         Route::get('/audit-log', \App\Livewire\Admin\AuditLog::class)->name('admin.audit-log');
         Route::get('/doctor-applications', \App\Livewire\Admin\DoctorApplications::class)->name('admin.doctor-applications');
+        Route::get('/doctor-applications/{application}/{document}', \App\Http\Controllers\DoctorApplicationDocumentController::class)
+            ->whereNumber('application')->whereIn('document', ['certificate', 'id'])
+            ->name('admin.doctor-applications.document');
         Route::get('/failed-payments', \App\Livewire\Admin\FailedPayments::class)->name('admin.failed-payments');
         Route::get('/blog', \App\Livewire\Admin\BlogManagement::class)->name('admin.blog');
         Route::get('/help-center', \App\Livewire\Admin\HelpCenter::class)->name('admin.help-center');

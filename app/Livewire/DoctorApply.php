@@ -55,8 +55,10 @@ class DoctorApply extends Component
     {
         $this->validate();
 
-        $certPath = $this->hpcsa_certificate->store('doctor-applications/certificates', 'public');
-        $idPath = $this->id_document->store('doctor-applications/id-documents', 'public');
+        // Private disk: an applicant's ID and certificate must never be reachable by a public link.
+        // Operations opens them through DoctorApplicationDocumentController.
+        $certPath = $this->hpcsa_certificate->store('doctor-applications/certificates', 'local');
+        $idPath = $this->id_document->store('doctor-applications/id-documents', 'local');
 
         DoctorApplication::create([
             'first_name' => $this->first_name,
