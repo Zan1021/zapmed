@@ -170,7 +170,7 @@
                         </h3>
                         <!-- Category Image (rectangular, small) -->
                         <div class="mb-3 rounded-lg overflow-hidden h-16 bg-gray-100">
-                            <img src="{{ $category['image'] }}" alt="{{ $category['name'] }} treatments - Zapmed online telehealth South Africa" class="w-full h-full object-cover" loading="lazy">
+                            <img src="{{ $category['menu_image'] ?? $category['image'] }}" alt="{{ $category['name'] }} treatments - Zapmed online telehealth South Africa" width="352" height="128" class="w-full h-full object-cover" decoding="async">
                         </div>
                         <ul class="space-y-0">
                             @foreach($category['treatments'] as $treatmentSlug => $treatment)

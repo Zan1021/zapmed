@@ -21,6 +21,7 @@ return [
         'name' => 'Weight Loss',
         'description' => 'GLP-1 medically guided weight loss with Health Coach support',
         'image' => '/images/services/weight-loss.webp',
+        'menu_image' => '/images/services/menu/weight-loss.webp',
         'icon' => 'weight-loss',
         'treatments' => [
             'weight-loss' => [
@@ -52,6 +53,7 @@ return [
         'name' => 'Skincare',
         'description' => 'Prescription skincare personalised to you',
         'image' => '/images/services/skincare.webp',
+        'menu_image' => '/images/services/menu/skincare.webp',
         'icon' => 'skincare',
         'treatments' => [
             'acne-treatment' => [
@@ -97,6 +99,7 @@ return [
         'name' => "Women's Health",
         'description' => 'Contraception, hormonal support, and intimate health',
         'image' => '/images/services/womens-health.webp',
+        'menu_image' => '/images/services/menu/womens-health.webp',
         'icon' => 'womens-health',
         'treatments' => [
             'bacterial-vaginosis-treatment' => [
@@ -142,6 +145,7 @@ return [
         'name' => "Men's Health",
         'description' => 'Sexual performance, hair loss, and wellness',
         'image' => '/images/services/mens-health.webp',
+        'menu_image' => '/images/services/menu/mens-health.webp',
         'icon' => 'mens-health',
         'treatments' => [
             'erectile-dysfunction-treatment' => [
@@ -178,6 +182,7 @@ return [
         'name' => 'Sexual Health',
         'description' => 'Discreet treatment for sexual health concerns',
         'image' => '/images/services/sexual-health.webp',
+        'menu_image' => '/images/services/menu/sexual-health.webp',
         'icon' => 'sexual-health',
         'treatments' => [
             'genital-herpes-101' => [
@@ -223,6 +228,7 @@ return [
         'name' => 'General Health',
         'description' => 'Virtual GP consultations and everyday treatments',
         'image' => '/images/services/general-health.webp',
+        'menu_image' => '/images/services/menu/general-health.webp',
         'icon' => 'general-health',
         'treatments' => [
             'acid-reflux-treatment' => [
