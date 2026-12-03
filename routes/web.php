@@ -8,7 +8,17 @@ use App\Livewire\Patient\MyAppointments;
 use App\Livewire\Patient\Onboarding;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome');
+// Home page = design V2 (live from 2026-12-03). The previous home page (V1) is kept in
+// resources/views/welcome.blade.php + partials/home-body.blade.php and in git tag home-v1-backup.
+Route::view('/', 'welcome-v2')->name('home');
+Route::redirect('/home-v2', '/', 301);
+// Design sandbox copy of the weight-loss page (local development only).
+if (app()->environment('local')) {
+    Route::get('/weight-loss-v2', function () {
+        return response(file_get_contents(resource_path('treatment-pages-v3/weight-loss-v2.html')), 200)
+            ->header('Content-Type', 'text/html; charset=UTF-8');
+    })->name('weight-loss.v2');
+}
 Route::view('offline', 'offline');
 Route::get('health', \App\Http\Controllers\HealthCheckController::class)->name('health');
 
