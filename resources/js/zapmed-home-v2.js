@@ -59,7 +59,7 @@ function doctorProfileCard(i, portrait, classes='') {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const categories=['Weight loss','Women’s health','Men’s health','Sexual health','Skincare','Hair loss','General health'];
-const categoryImages=['care-portrait-0-opt.webp','care-woman-sage-opt.webp','mens-final-flow-opt.webp','care-couple-embrace-opt.webp','care-skincare-v2-opt.webp','care-hairloss-v2-opt.webp','care-general-v2-opt.webp'];
+const categoryImages=['care-portrait-0-opt.webp','care-woman-sage-opt.webp','care-mens-cutout-v2.webp','care-couple-embrace-opt.webp','care-skincare-cutout-v2.webp','care-hairloss-cutout-v2.webp','care-general-cutout-v2.webp'];
 $('#categories').innerHTML=categories.map((c,i)=>`<button class="category care-card" data-topic="${c}"><img src="/mockup-assets/${categoryImages[i]}" alt="" loading="lazy"><span>${c}</span></button>`).join('');
 const benefits=[['Movement guides','Find movement that fits your day.'],['Tracking tools','Notice your progress, beyond the scale.'],['Unlimited practitioner support','Keep your questions close to the people who can help.'],['Health coaching','Personal guidance, with someone in your corner.'],['A private community','Make space for connection and encouragement.'],['Meal plans','Bring practical nutrition into your everyday routine.'],['Partner benefits','More ways to support your everyday wellbeing.']];
 if($('#benefits')) $('#benefits').innerHTML=benefits.map(([title,text],i)=>`<button class="benefit${i===0?' active':''}" aria-label="${title}"><span>0${i+1}</span><h3>${title}</h3><p>${text}</p></button>`).join('');

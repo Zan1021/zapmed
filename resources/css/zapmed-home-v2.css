@@ -1798,6 +1798,41 @@ body nav.fixed.top-0>div.max-w-7xl{max-width:none;padding-left:clamp(16px,2.5vw,
 .zapmed-home #home .hero-cta.hero-cta-secondary:hover,
 .zapmed-home #home .hero-cta.hero-cta-secondary:focus-visible{background:#F4F0E7;color:#203E3E;transform:translateY(-1px)}
 
+/* ===== V2 round 18: White treatment cards with peeking heads, original-colour bottom heading bars,
+   and image-only upward hover growth (white card stays stationary) ===== */
+.zapmed-home #care #categories.categories{padding-top:58px;padding-bottom:16px;overflow:visible}
+.zapmed-home #care #categories .category.care-card[data-topic]{position:relative;display:block;overflow:visible;aspect-ratio:.88;background:#fff;border:1px solid rgba(32,62,62,.1);border-radius:20px;box-shadow:0 4px 18px rgba(32,62,62,.05);transition:box-shadow .3s ease,border-color .3s ease}
+.zapmed-home #care #categories .category.care-card[data-topic]:hover,
+.zapmed-home #care #categories .category.care-card[data-topic]:focus-visible{transform:none;border-color:rgba(46,118,127,.4);box-shadow:0 16px 34px rgba(32,62,62,.12)}
+.zapmed-home #care #categories .category.care-card[data-topic] img{position:absolute;left:0;right:0;top:auto;bottom:42px;z-index:2;width:100%;height:calc(100% - 4px);margin:0;padding:0;border-radius:0;object-fit:contain;object-position:center bottom;mix-blend-mode:normal;filter:none;mask-image:none;-webkit-mask-image:none;transform:scale(1);transform-origin:center bottom;transition:transform .38s cubic-bezier(.2,.7,.3,1)!important;pointer-events:none}
+.zapmed-home #care #categories .category.care-card[data-topic="Weight loss"] img{width:100%;left:0;top:auto;bottom:42px;height:calc(100% - 4px);padding:0;object-fit:cover;object-position:54% top;mix-blend-mode:normal;filter:none}
+.zapmed-home #care #categories .category.care-card[data-topic="Men’s health"] img,
+.zapmed-home #care #categories .category.care-card[data-topic="Women’s health"] img,
+.zapmed-home #care #categories .category.care-card[data-topic="Sexual health"] img,
+.zapmed-home #care #categories .category.care-card[data-topic="Skincare"] img,
+.zapmed-home #care #categories .category.care-card[data-topic="Hair loss"] img,
+.zapmed-home #care #categories .category.care-card[data-topic="General health"] img{width:100%;left:0;top:auto;bottom:42px;height:calc(100% - 4px);padding:0;object-fit:contain;object-position:center bottom;mix-blend-mode:normal;filter:none}
+.zapmed-home #care #categories .category.care-card[data-topic]:hover img,
+.zapmed-home #care #categories .category.care-card[data-topic]:focus-visible img{transform:scale(1.12)!important}
+.zapmed-home #care #categories .category.care-card[data-topic] span{order:0;position:absolute;left:-1px;right:-1px;bottom:-1px;top:auto;z-index:3;width:auto;height:44px;min-height:0;margin:0;padding:0 12px;border-radius:0 0 20px 20px;display:flex;align-items:center;justify-content:space-between;gap:6px;background:#2E767F;color:#fff;font-size:clamp(12px,.95vw,14.5px);font-weight:600;line-height:1.15;letter-spacing:-.02em}
+.zapmed-home #care #categories .category.care-card[data-topic="Women’s health"] span,
+.zapmed-home #care #categories .category.care-card[data-topic="Skincare"] span{background:#729D94;color:#fff}
+.zapmed-home #care #categories .category.care-card[data-topic="Men’s health"] span,
+.zapmed-home #care #categories .category.care-card[data-topic="Hair loss"] span{background:#617D8D;color:#fff}
+.zapmed-home #care #categories .category.care-card[data-topic] span::after{content:"\2192";flex-shrink:0;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;font-size:12px;line-height:1;transition:background .25s ease,color .25s ease,transform .25s ease}
+.zapmed-home #care #categories .category.care-card[data-topic="Women’s health"] span::after,
+.zapmed-home #care #categories .category.care-card[data-topic="Skincare"] span::after{background:rgba(255,255,255,.22);color:#fff}
+.zapmed-home #care #categories .category.care-card[data-topic]:hover span::after,
+.zapmed-home #care #categories .category.care-card[data-topic]:focus-visible span::after{background:#fff;color:#203E3E;transform:translateX(2px)}
+.zapmed-home #care #categories .category.care-card[data-topic="Women’s health"]:hover span::after,
+.zapmed-home #care #categories .category.care-card[data-topic="Skincare"]:hover span::after{background:#fff;color:#203E3E;transform:translateX(2px)}
+@media(max-width:1000px){
+.zapmed-home #care #categories.categories{padding-top:58px;padding-bottom:20px}
+.zapmed-home #care #categories .category.care-card[data-topic]{flex:0 0 185px;height:215px;aspect-ratio:auto}
+.zapmed-home #care #categories .category.care-card[data-topic] span{font-size:14px;height:42px}
+.zapmed-home #care #categories .category.care-card[data-topic] img{bottom:40px;height:calc(100% - 4px)}
+}
+
 /* ===== V2 round 11: Transparent cutout couple enlarged + rich sunlit editorial #weight-loss ===== */
 .zapmed-home h2.care-shows{display:none}
 .zapmed-home main>#weight-loss.weight-refresh{position:relative;overflow:hidden;min-height:clamp(540px,40vw,640px);padding:clamp(68px,6.5vw,100px) var(--v2-gutter);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:34px;background:linear-gradient(118deg,#E4EEE9 0%,#F3EFE6 48%,#FBF9F3 100%)}
@@ -1921,3 +1956,41 @@ body nav.fixed.top-0>div.max-w-7xl{max-width:none;padding-left:clamp(16px,2.5vw,
 .zapmed-home #home .hero-cta.hero-cta-secondary:after{content:"\2192";font-size:18px}
 .zapmed-home #home .hero-cta.hero-cta-secondary:hover,
 .zapmed-home #home .hero-cta.hero-cta-secondary:focus-visible{background:#F4F0E7;color:#203E3E;transform:translateY(-1px)}
+
+/* ===== V2 round 18: White treatment cards with peeking heads, original-colour bottom heading bars,
+   and image-only upward hover growth (white card stays stationary) ===== */
+.zapmed-home #care #categories.categories{padding-top:58px;padding-bottom:16px;overflow:visible}
+.zapmed-home #care #categories .category.care-card[data-topic]{position:relative;display:block;overflow:visible;aspect-ratio:.88;background:#fff;border:1px solid rgba(32,62,62,.1);border-radius:20px;box-shadow:0 4px 18px rgba(32,62,62,.05);transition:box-shadow .3s ease,border-color .3s ease}
+.zapmed-home #care #categories .category.care-card[data-topic]:hover,
+.zapmed-home #care #categories .category.care-card[data-topic]:focus-visible{transform:none;border-color:rgba(46,118,127,.4);box-shadow:0 16px 34px rgba(32,62,62,.12)}
+.zapmed-home #care #categories .category.care-card[data-topic] img{position:absolute;left:0;right:0;top:auto;bottom:42px;z-index:2;width:100%;height:calc(100% - 4px);margin:0;padding:0;border-radius:0;object-fit:contain;object-position:center bottom;mix-blend-mode:normal;filter:none;mask-image:none;-webkit-mask-image:none;transform:scale(1);transform-origin:center bottom;transition:transform .38s cubic-bezier(.2,.7,.3,1)!important;pointer-events:none}
+.zapmed-home #care #categories .category.care-card[data-topic="Weight loss"] img{width:100%;left:0;top:auto;bottom:42px;height:calc(100% - 4px);padding:0;object-fit:cover;object-position:54% top;mix-blend-mode:normal;filter:none}
+.zapmed-home #care #categories .category.care-card[data-topic="Men’s health"] img,
+.zapmed-home #care #categories .category.care-card[data-topic="Women’s health"] img,
+.zapmed-home #care #categories .category.care-card[data-topic="Sexual health"] img,
+.zapmed-home #care #categories .category.care-card[data-topic="Skincare"] img,
+.zapmed-home #care #categories .category.care-card[data-topic="Hair loss"] img,
+.zapmed-home #care #categories .category.care-card[data-topic="General health"] img{width:100%;left:0;top:auto;bottom:42px;height:calc(100% - 4px);padding:0;object-fit:contain;object-position:center bottom;mix-blend-mode:normal;filter:none}
+.zapmed-home #care #categories .category.care-card[data-topic]:hover img,
+.zapmed-home #care #categories .category.care-card[data-topic]:focus-visible img{transform:scale(1.12)!important}
+.zapmed-home #care #categories .category.care-card[data-topic] span{order:0;position:absolute;left:-1px;right:-1px;bottom:-1px;top:auto;z-index:3;width:auto;height:44px;min-height:0;margin:0;padding:0 12px;border-radius:0 0 20px 20px;display:flex;align-items:center;justify-content:space-between;gap:6px;background:#2E767F;color:#fff;font-size:clamp(12px,.95vw,14.5px);font-weight:600;line-height:1.15;letter-spacing:-.02em}
+.zapmed-home #care #categories .category.care-card[data-topic="Women’s health"] span,
+.zapmed-home #care #categories .category.care-card[data-topic="Skincare"] span{background:#729D94;color:#fff}
+.zapmed-home #care #categories .category.care-card[data-topic="Men’s health"] span,
+.zapmed-home #care #categories .category.care-card[data-topic="Hair loss"] span{background:#617D8D;color:#fff}
+.zapmed-home #care #categories .category.care-card[data-topic] span::after{content:"\2192";flex-shrink:0;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;font-size:12px;line-height:1;transition:background .25s ease,color .25s ease,transform .25s ease}
+.zapmed-home #care #categories .category.care-card[data-topic="Women’s health"] span::after,
+.zapmed-home #care #categories .category.care-card[data-topic="Skincare"] span::after{background:rgba(255,255,255,.22);color:#fff}
+.zapmed-home #care #categories .category.care-card[data-topic]:hover span::after,
+.zapmed-home #care #categories .category.care-card[data-topic]:focus-visible span::after{background:#fff;color:#203E3E;transform:translateX(2px)}
+.zapmed-home #care #categories .category.care-card[data-topic="Women’s health"]:hover span::after,
+.zapmed-home #care #categories .category.care-card[data-topic="Skincare"]:hover span::after{background:#fff;color:#203E3E;transform:translateX(2px)}
+@media(max-width:1000px){
+.zapmed-home #care #categories.categories{padding-top:58px;padding-bottom:20px}
+.zapmed-home #care #categories .category.care-card[data-topic]{flex:0 0 185px;height:215px;aspect-ratio:auto}
+.zapmed-home #care #categories .category.care-card[data-topic] span{font-size:14px;height:42px}
+.zapmed-home #care #categories .category.care-card[data-topic] img{bottom:40px;height:calc(100% - 4px)}
+}
+
+/* Floating 'Find the right care' button: same corner radius as the top-menu Start Assessment button (rounded-lg = 8px) */
+.zapmed-home a.floating-start{border-radius:8px}

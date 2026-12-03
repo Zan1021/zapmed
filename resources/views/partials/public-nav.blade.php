@@ -169,8 +169,8 @@
                             <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-zapmed-600 group-hover:w-full transition-all duration-300"></span>
                         </h3>
                         <!-- Category Image (rectangular, small) -->
-                        <div class="mb-3 rounded-lg overflow-hidden h-16 bg-gray-100">
-                            <img src="{{ $category['menu_image'] ?? $category['image'] }}" alt="{{ $category['name'] }} treatments - Zapmed online telehealth South Africa" width="352" height="128" class="w-full h-full object-cover" decoding="async">
+                        <div class="mb-3 rounded-lg overflow-hidden h-[77px] bg-gray-100">
+                            <img src="{{ $category['menu_image'] ?? $category['image'] }}" alt="{{ $category['name'] }} treatments - Zapmed online telehealth South Africa" width="352" height="154" class="w-full h-full object-cover" decoding="async">
                         </div>
                         <ul class="space-y-0">
                             @foreach($category['treatments'] as $treatmentSlug => $treatment)

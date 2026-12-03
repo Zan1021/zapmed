@@ -1,6 +1,6 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-6AC2jO5k.css",
+    "file": "assets/app-DlIS2dlr.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -18,7 +18,7 @@
     ]
   },
   "resources/css/zapmed-home-v2.css": {
-    "file": "assets/zapmed-home-v2-FJowonFj.css",
+    "file": "assets/zapmed-home-v2-yqscgUhH.css",
     "src": "resources/css/zapmed-home-v2.css",
     "isEntry": true,
     "name": "zapmed-home-v2",
@@ -60,7 +60,7 @@
     "isEntry": true
   },
   "resources/js/zapmed-home-v2.js": {
-    "file": "assets/zapmed-home-v2-CoRTUqDy.js",
+    "file": "assets/zapmed-home-v2-DU4ipkpb.js",
     "name": "zapmed-home-v2",
     "src": "resources/js/zapmed-home-v2.js",
     "isEntry": true
