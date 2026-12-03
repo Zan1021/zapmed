@@ -1,6 +1,6 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-6lBg-pG7.css",
+    "file": "assets/app-_o7N3tov.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -15,6 +15,15 @@
     "name": "zapmed-coach",
     "names": [
       "zapmed-coach.css"
+    ]
+  },
+  "resources/css/zapmed-home-v2.css": {
+    "file": "assets/zapmed-home-v2-FJowonFj.css",
+    "src": "resources/css/zapmed-home-v2.css",
+    "isEntry": true,
+    "name": "zapmed-home-v2",
+    "names": [
+      "zapmed-home-v2.css"
     ]
   },
   "resources/css/zapmed-home.css": {
@@ -48,6 +57,12 @@
     "file": "assets/app-Bi5Mjr6g.js",
     "name": "app",
     "src": "resources/js/app.js",
+    "isEntry": true
+  },
+  "resources/js/zapmed-home-v2.js": {
+    "file": "assets/zapmed-home-v2-DeKY1VzQ.js",
+    "name": "zapmed-home-v2",
+    "src": "resources/js/zapmed-home-v2.js",
     "isEntry": true
   },
   "resources/js/zapmed-home.js": {
