@@ -12,13 +12,7 @@ use Illuminate\Support\Facades\Route;
 // resources/views/welcome.blade.php + partials/home-body.blade.php and in git tag home-v1-backup.
 Route::view('/', 'welcome-v2')->name('home');
 Route::redirect('/home-v2', '/', 301);
-// Design sandbox copy of the weight-loss page (local development only).
-if (app()->environment('local')) {
-    Route::get('/weight-loss-v2', function () {
-        return response(file_get_contents(resource_path('treatment-pages-v3/weight-loss-v2.html')), 200)
-            ->header('Content-Type', 'text/html; charset=UTF-8');
-    })->name('weight-loss.v2');
-}
+Route::redirect('/womens-health-v2', '/womens-health', 301);
 Route::view('offline', 'offline');
 Route::get('health', \App\Http\Controllers\HealthCheckController::class)->name('health');
 
@@ -416,7 +410,14 @@ require __DIR__.'/auth.php';
 // New-design treatment category pages (static HTML in resources/treatment-pages-v3,
 // assets in public/zapmed-v3). Registered before the catch-all so they win over it.
 // Every "Get started" button on these pages goes straight to /start/{slug} (no sign-up first).
-foreach (['weight-loss', 'womens-health', 'mens-health', 'sexual-health', 'hair-loss', 'skincare', 'general-health'] as $categoryPage) {
+// Women's health = design V2 (promoted from /womens-health-v2; V1 backup kept in womens-health.html).
+Route::get('womens-health', function () {
+    return response(file_get_contents(resource_path('treatment-pages-v3/womens-health-v2.html')), 200)
+        ->header('Content-Type', 'text/html; charset=UTF-8')
+        ->header('Cache-Control', 'no-cache, no-store, must-revalidate');
+})->name('category-page.womens-health');
+
+foreach (['weight-loss', 'mens-health', 'sexual-health', 'hair-loss', 'skincare', 'general-health'] as $categoryPage) {
     Route::get($categoryPage, function () use ($categoryPage) {
         return response(file_get_contents(resource_path("treatment-pages-v3/{$categoryPage}.html")), 200)
             ->header('Content-Type', 'text/html; charset=UTF-8');

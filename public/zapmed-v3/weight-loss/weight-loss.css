@@ -1,0 +1,962 @@
+/* ===== ZapMed Weight-Loss V2 Design System (matching /home-v2 editorial aesthetic) =====
+   Alternating pure white (#FFFFFF) and calm warm paper (#F4F0E7) sections,
+   generous breathing room, crisp white cards with hairline borders, Manrope + Prata typography,
+   static white icon strip, newsletter card, and pure white footer with black zapmed. logo. */
+
+html:has(body.wl-v2) {
+  background: #fff;
+}
+
+body.wl-v2 {
+  --v2-gutter: max(clamp(20px, 4vw, 64px), calc((100vw - 1380px) / 2));
+  --v2-space: clamp(80px, 8vw, 128px);
+  background: #fff;
+  color: #203E3E;
+  font-family: 'Manrope', sans-serif;
+  margin: 0;
+  padding-bottom: 0 !important;
+}
+
+body.wl-v2 em {
+  font-family: 'Prata', Georgia, serif !important;
+  font-style: normal !important;
+  font-weight: 400 !important;
+  color: #2E767F;
+}
+
+body.wl-v2 .label,
+body.wl-v2 .eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: #2E767F;
+  margin: 0 0 14px;
+}
+
+/* Header: full-width crisp white bar with black zapmed. logo */
+body.wl-v2 > header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, .94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(32, 62, 62, .08);
+  padding: 14px clamp(20px, 3vw, 48px);
+  max-width: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+body.wl-v2 > header > a:first-child img {
+  height: 30px;
+  width: auto;
+  display: block;
+}
+
+body.wl-v2 > header nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+body.wl-v2 > header nav a {
+  font-size: 14px;
+  font-weight: 500;
+  color: #526E60;
+  text-decoration: none;
+  transition: color .2s ease;
+}
+
+body.wl-v2 > header nav a:hover {
+  color: #203E3E;
+}
+
+body.wl-v2 > header .pill {
+  background: #203E3E;
+  color: #fff;
+  border-radius: 999px;
+  padding: 11px 22px;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background .2s ease, transform .2s ease;
+}
+
+body.wl-v2 > header .pill:hover {
+  background: #2E767F;
+  transform: translateY(-1px);
+}
+
+/* Shared section measure — clean surface transitions, zero divider lines between sections */
+body.wl-v2 main > .section,
+body.wl-v2 .strip,
+body.wl-v2 .closing-banner,
+body.wl-v2 footer.v2-footer {
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+}
+
+body.wl-v2 main > .section {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  border-radius: 0;
+  padding: var(--v2-space) var(--v2-gutter);
+}
+
+body.wl-v2 main > .section h2 {
+  font-size: clamp(32px, 3.6vw, 52px);
+  line-height: 1.1;
+  letter-spacing: -.035em;
+  font-weight: 400;
+  color: #203E3E;
+  margin: 0 0 20px;
+}
+
+/* Hero refinement */
+body.wl-v2 .hero {
+  border-radius: 0;
+  margin: 0;
+}
+
+body.wl-v2 .hero .heroCopy {
+  max-width: min(52%, 620px);
+}
+
+body.wl-v2 .hero .label {
+  color: #2E767F;
+  margin: 0 0 18px;
+}
+
+body.wl-v2 .hero h1 {
+  font-size: clamp(36px, 3.7vw, 56px);
+  line-height: 1.16;
+  letter-spacing: -.035em;
+  font-weight: 400;
+  color: #203E3E;
+  margin: 0 0 22px;
+}
+
+body.wl-v2 h1 em,
+body.wl-v2 h2 em {
+  font-size: .72em;
+}
+
+body.wl-v2 .hero h1 em {
+  display: block;
+  font-size: .68em;
+  line-height: 1.24;
+  letter-spacing: -.015em;
+  margin-top: 10px;
+  color: #2E767F;
+}
+
+body.wl-v2 .hero .heroCopy > p:not(.label) {
+  font-size: clamp(16px, 1.2vw, 18px);
+  line-height: 1.6;
+  color: #526E60;
+  margin: 0 0 32px;
+  max-width: 44ch;
+}
+
+body.wl-v2 .hero .pill.hero-start {
+  background: #203E3E;
+  color: #fff;
+  border-radius: 999px;
+  padding: 15px 30px;
+  font-weight: 600;
+}
+
+body.wl-v2 .hero .pill.hero-start:hover {
+  background: #2E767F;
+}
+
+body.wl-v2 .hero .pill.hero-how {
+  background: rgba(255, 255, 255, .92);
+  color: #203E3E;
+  border-radius: 999px;
+  padding: 15px 28px;
+  font-weight: 600;
+}
+
+/* Static 4-icon pure white service strip (no slider, no pause button) */
+body.wl-v2 .strip {
+  background: #fff !important;
+  border-bottom: 1px solid rgba(32, 62, 62, .08);
+  padding: 22px var(--v2-gutter);
+  overflow: visible;
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+
+body.wl-v2 .strip #motion,
+body.wl-v2 .strip .service-set:not(:first-child) {
+  display: none !important;
+}
+
+body.wl-v2 .strip .track {
+  display: block;
+  width: 100%;
+  animation: none !important;
+  transform: none !important;
+}
+
+body.wl-v2 .strip .service-set {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+  padding: 0;
+}
+
+body.wl-v2 .strip .service-set span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: #203E3E;
+  white-space: normal;
+}
+
+body.wl-v2 .strip .service-set svg {
+  width: 26px;
+  height: 26px;
+  stroke: #2E767F;
+  fill: none;
+  stroke-width: 1.5;
+}
+
+/* 1. Programme features (#programme-features): warm paper with crisp white cards */
+body.wl-v2 #programme-features.section {
+  background: #F4F0E7;
+}
+
+body.wl-v2 #programme-features #deck-motion {
+  display: none;
+}
+
+body.wl-v2 #programme-features .deck {
+  gap: 18px;
+  padding: 16px 2px 20px;
+}
+
+body.wl-v2 #programme-features .deck article {
+  background: #fff;
+  border: 1px solid rgba(32, 62, 62, .09);
+  border-radius: 22px;
+  overflow: hidden;
+  padding: 0 0 22px;
+  box-shadow: 0 4px 20px rgba(32, 62, 62, .05);
+  transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+}
+
+body.wl-v2 #programme-features .deck article:hover {
+  transform: translateY(-5px);
+  border-color: rgba(46, 118, 127, .35);
+  box-shadow: 0 16px 32px rgba(32, 62, 62, .1);
+}
+
+body.wl-v2 #programme-features .deck article img {
+  border-radius: 0;
+  margin-bottom: 18px;
+}
+
+body.wl-v2 #programme-features .deck article h3 {
+  padding: 0 20px;
+  font-size: 20px;
+  font-weight: 600;
+  color: #203E3E;
+  margin: 0 0 8px;
+}
+
+body.wl-v2 #programme-features .deck article p {
+  padding: 0 20px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: #526E60;
+  margin: 0;
+}
+
+/* 2. Story & Intro: pure white editorial breathing space */
+body.wl-v2 #programme-story.section {
+  background: #fff;
+  padding-bottom: clamp(44px, 4.5vw, 68px);
+}
+
+body.wl-v2 #programme-story p {
+  font-size: clamp(16px, 1.3vw, 19px);
+  line-height: 1.7;
+  color: #526E60;
+  max-width: 66ch;
+}
+
+body.wl-v2 .section.intro {
+  background: #fff;
+  padding-top: clamp(40px, 4vw, 60px);
+  border-top: 1px solid rgba(32, 62, 62, .08);
+}
+
+body.wl-v2 .section.intro .lead {
+  font-size: clamp(16px, 1.3vw, 19px);
+  line-height: 1.7;
+  color: #526E60;
+  max-width: 66ch;
+}
+
+/* 3. What to expect (#journey): warm paper with sticky rounded photo + crisp white step cards */
+body.wl-v2 #journey.section {
+  background: #F4F0E7;
+}
+
+body.wl-v2 #journey > p {
+  font-size: 17px;
+  color: #526E60;
+  margin: 0 0 clamp(32px, 3.5vw, 48px);
+}
+
+body.wl-v2 #journey .journey {
+  gap: clamp(28px, 4vw, 56px);
+  align-items: start;
+}
+
+body.wl-v2 #journey #step-image {
+  border-radius: 24px;
+  box-shadow: 0 18px 42px rgba(32, 62, 62, .12);
+  border: 1px solid rgba(32, 62, 62, .08);
+}
+
+body.wl-v2 #journey .journey > div {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+body.wl-v2 #journey .journey-step {
+  background: #fff;
+  border: 1px solid rgba(32, 62, 62, .09);
+  border-radius: 20px;
+  padding: 24px 26px;
+  margin: 0;
+  box-shadow: 0 4px 18px rgba(32, 62, 62, .04);
+  transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+
+body.wl-v2 #journey .journey-step:hover,
+body.wl-v2 #journey .journey-step.active {
+  border-color: rgba(46, 118, 127, .42);
+  box-shadow: 0 12px 28px rgba(32, 62, 62, .08);
+}
+
+body.wl-v2 #journey .journey-step h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 19px;
+  font-weight: 600;
+  color: #203E3E;
+  margin: 0 0 10px;
+}
+
+body.wl-v2 #journey .journey-step h3 small {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: #EFF4EE;
+  color: #2E767F;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+body.wl-v2 #journey .journey-step p {
+  font-size: 15px;
+  line-height: 1.62;
+  color: #526E60;
+  margin: 0;
+}
+
+/* 4. Membership support / Health Coach (#options): pure white section framing deep-forest coach card */
+body.wl-v2 #options.section {
+  background: #fff;
+}
+
+body.wl-v2 #options .lead {
+  font-size: 18px;
+  color: #526E60;
+  margin: 0 0 36px;
+}
+
+body.wl-v2 #options #health-coach.coach {
+  background: linear-gradient(135deg, #203E3E 0%, #244A4B 65%, #2E767F 100%);
+  color: #F4F0E7;
+  border-radius: 28px;
+  padding: clamp(36px, 4.5vw, 64px);
+  box-shadow: 0 22px 54px rgba(32, 62, 62, .16);
+}
+
+body.wl-v2 #options #health-coach .eyebrow {
+  color: #A8BEC8;
+}
+
+body.wl-v2 #options #health-coach h2,
+body.wl-v2 #options #health-coach h2 em,
+body.wl-v2 #options #health-coach .coach-end em {
+  color: #fff;
+}
+
+body.wl-v2 #options #health-coach .benefit {
+  background: rgba(255, 255, 255, .07);
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 14px;
+  padding: 16px 20px;
+  margin: 0 0 10px;
+}
+
+body.wl-v2 #options #health-coach .benefit h3 {
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+
+body.wl-v2 #options #health-coach .benefit p {
+  color: rgba(244, 240, 231, .84);
+  font-size: 14px;
+  margin: 0;
+}
+
+/* 5. Comparison table: warm paper with crisp pure white rounded table card */
+body.wl-v2 .section.comparison {
+  background: #F4F0E7;
+}
+
+body.wl-v2 .section.comparison .comparison-card {
+  background: #fff;
+  border: 1px solid rgba(32, 62, 62, .09);
+  border-radius: 24px;
+  padding: clamp(16px, 2.5vw, 32px);
+  box-shadow: 0 6px 26px rgba(32, 62, 62, .05);
+  overflow-x: auto;
+}
+
+body.wl-v2 .section.comparison table {
+  width: 100%;
+  border-collapse: collapse;
+  background: transparent;
+}
+
+body.wl-v2 .section.comparison th,
+body.wl-v2 .section.comparison td {
+  padding: 16px 18px;
+  border-bottom: 1px solid rgba(32, 62, 62, .08);
+  text-align: left;
+  font-size: 15px;
+  color: #203E3E;
+}
+
+body.wl-v2 .section.comparison thead th {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #526E60;
+}
+
+body.wl-v2 .section.comparison td:nth-child(2),
+body.wl-v2 .section.comparison th:nth-child(2) {
+  background: #EFF4EE;
+  color: #203E3E;
+  font-weight: 600;
+}
+
+/* 6. Care Team (#team): pure white background with crisp white framed cards (matching /home-v2) */
+body.wl-v2 #team.section {
+  background: #fff;
+}
+
+body.wl-v2 #team #portraits {
+  gap: 20px;
+}
+
+body.wl-v2 #team #portraits article {
+  background: #fff;
+  border: 1px solid rgba(32, 62, 62, .1);
+  border-radius: 22px;
+  overflow: hidden;
+  padding: 0 0 22px;
+  box-shadow: 0 4px 20px rgba(32, 62, 62, .04);
+  transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+}
+
+body.wl-v2 #team #portraits article:hover {
+  transform: translateY(-5px);
+  border-color: rgba(46, 118, 127, .35);
+  box-shadow: 0 16px 32px rgba(32, 62, 62, .1);
+}
+
+body.wl-v2 #team #portraits article img {
+  background: #fff !important;
+  border-bottom: 1px solid rgba(32, 62, 62, .08);
+  margin: 0 0 16px;
+}
+
+body.wl-v2 #team #portraits article small {
+  display: inline-block;
+  margin: 0 16px 8px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #EFF4EE;
+  color: #2E767F;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+body.wl-v2 #team #portraits article h3 {
+  padding: 0 16px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #203E3E;
+  margin: 0 0 6px;
+}
+
+body.wl-v2 #team #portraits article p,
+body.wl-v2 #team #portraits article details {
+  padding: 0 16px;
+  color: #526E60;
+}
+
+/* 7. Health Benefits (#health-benefits): warm paper + deep forest chart card */
+body.wl-v2 #health-benefits.section {
+  background: #F4F0E7;
+  gap: clamp(32px, 4.5vw, 64px);
+  align-items: center;
+}
+
+body.wl-v2 #health-benefits .study-chart {
+  background: #203E3E;
+  border-radius: 24px;
+  padding: 32px;
+  box-shadow: 0 18px 44px rgba(32, 62, 62, .14);
+}
+
+/* 8. Patient experiences (.feedback): pure white section with warm paper cards */
+body.wl-v2 .section.feedback {
+  background: #fff;
+}
+
+body.wl-v2 .section.feedback .feedback-row blockquote {
+  background: #F4F0E7;
+  border: 1px solid rgba(32, 62, 62, .08);
+  border-radius: 22px;
+  color: #203E3E;
+  padding: 28px;
+}
+
+body.wl-v2 .section.feedback .feedback-row img {
+  border-radius: 22px;
+}
+
+/* 9. Looking for more (#looking-for-more): warm paper with pure white cards */
+body.wl-v2 #looking-for-more.section {
+  background: #F4F0E7;
+}
+
+body.wl-v2 #looking-for-more .support-grid {
+  gap: 22px;
+}
+
+body.wl-v2 #looking-for-more .support-grid a {
+  background: #fff;
+  border: 1px solid rgba(32, 62, 62, .09);
+  border-radius: 22px;
+  overflow: hidden;
+  padding: 0 0 22px;
+  color: #203E3E;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 17px;
+  box-shadow: 0 4px 20px rgba(32, 62, 62, .04);
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+
+body.wl-v2 #looking-for-more .support-grid a:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 16px 32px rgba(32, 62, 62, .1);
+}
+
+body.wl-v2 #looking-for-more .support-grid a > span:last-child {
+  display: block;
+  padding: 18px 22px 0;
+}
+
+/* 10. Free guide (#weight-loss-guide): pure white section with rounded forest banner */
+body.wl-v2 #weight-loss-guide.section {
+  background: #fff;
+}
+
+body.wl-v2 #weight-loss-guide .guide-banner {
+  background: linear-gradient(125deg, #203E3E 0%, #2E767F 100%);
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 18px 46px rgba(32, 62, 62, .14);
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.3fr);
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+}
+
+body.wl-v2 #weight-loss-guide .guide-banner > div {
+  padding: clamp(36px, 4.5vw, 60px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+body.wl-v2 #weight-loss-guide .guide-banner .label {
+  color: #A8BEC8;
+}
+
+body.wl-v2 #weight-loss-guide .guide-banner h2 {
+  color: #fff;
+  margin: 0 0 24px;
+}
+
+body.wl-v2 #weight-loss-guide .guide-banner h2 em {
+  color: #DCE5DA;
+}
+
+body.wl-v2 #weight-loss-guide .guide-banner p:not(.label) {
+  color: rgba(244, 240, 231, .86);
+  margin: 14px 0 0;
+}
+
+body.wl-v2 #weight-loss-guide .guide-banner img {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  margin: 0;
+  border-radius: 0;
+}
+
+/* 11. FAQ (#questions): warm paper with crisp white rounded accordion panel */
+body.wl-v2 #questions.section.faq {
+  background: #F4F0E7;
+  display: grid;
+  grid-template-columns: minmax(260px, .78fr) minmax(0, 1.22fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: start;
+}
+
+body.wl-v2 #questions .faq-panel {
+  background: #fff;
+  border: 1px solid rgba(32, 62, 62, .08);
+  border-radius: 24px;
+  padding: 8px clamp(20px, 3vw, 36px);
+  box-shadow: 0 4px 24px rgba(32, 62, 62, .04);
+}
+
+body.wl-v2 #questions details {
+  border-bottom: 1px solid rgba(32, 62, 62, .09);
+  padding: 22px 0;
+}
+
+body.wl-v2 #questions details:last-child {
+  border-bottom: 0;
+}
+
+body.wl-v2 #questions summary {
+  font-size: 17px;
+  font-weight: 600;
+  color: #203E3E;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+}
+
+body.wl-v2 #questions summary::-webkit-details-marker {
+  display: none;
+}
+
+body.wl-v2 #questions summary::after {
+  content: "+";
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #F4F0E7;
+  color: #203E3E;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  font-weight: 400;
+}
+
+body.wl-v2 #questions details[open] summary::after {
+  content: "\2212";
+  background: #203E3E;
+  color: #fff;
+}
+
+body.wl-v2 #questions details p {
+  font-size: 15px;
+  line-height: 1.68;
+  color: #526E60;
+  margin: 14px 0 4px;
+}
+
+/* 12. Closing banner (#this-time) */
+body.wl-v2 #this-time.closing-banner {
+  margin: 0;
+  border-radius: 0;
+}
+
+/* 13. Newsletter card (#newsletter) matching /home-v2 */
+body.wl-v2 #newsletter.section {
+  background: #fff;
+  padding: clamp(64px, 6.5vw, 96px) var(--v2-gutter) 0;
+}
+
+body.wl-v2 #newsletter .newsletter-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(125deg, #203E3E 0%, #264E4F 58%, #2E767F 100%);
+  color: #F4F0E7;
+  border-radius: 28px;
+  padding: clamp(38px, 4.5vw, 64px) clamp(28px, 4.5vw, 64px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+  box-shadow: 0 20px 50px rgba(32, 62, 62, .14);
+}
+
+body.wl-v2 #newsletter .label {
+  color: #A8BEC8;
+  margin: 0 0 12px;
+}
+
+body.wl-v2 #newsletter h2 {
+  color: #fff;
+  font-size: clamp(30px, 3.2vw, 46px);
+  margin: 0 0 14px;
+}
+
+body.wl-v2 #newsletter h2 em {
+  color: #DCE5DA;
+}
+
+body.wl-v2 #newsletter .newsletter-copy p:not(.label) {
+  color: rgba(244, 240, 231, .86);
+  font-size: 15.5px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+body.wl-v2 #newsletter .newsletter-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  padding: 6px 6px 6px 20px;
+  border-radius: 999px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .14);
+}
+
+body.wl-v2 #newsletter .newsletter-form input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 15px;
+  color: #203E3E;
+  padding: 10px 0;
+  font-family: inherit;
+}
+
+body.wl-v2 #newsletter .newsletter-form button {
+  flex-shrink: 0;
+  border: 0;
+  background: #203E3E;
+  color: #fff;
+  border-radius: 999px;
+  padding: 13px 26px;
+  font-size: 14.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background .2s ease;
+}
+
+body.wl-v2 #newsletter .newsletter-form button::after {
+  content: "\2192";
+  margin-left: 8px;
+}
+
+body.wl-v2 #newsletter .newsletter-form button:hover {
+  background: #2E767F;
+}
+
+body.wl-v2 #newsletter .newsletter-note {
+  color: rgba(244, 240, 231, .76);
+  font-size: 12.5px;
+  margin: 12px 0 0 16px;
+}
+
+/* 14. Pure white editorial footer with black zapmed. logo + social icons */
+body.wl-v2 footer.v2-footer {
+  background: #fff;
+  padding: clamp(72px, 7vw, 108px) var(--v2-gutter) clamp(104px, 9vw, 132px);
+  display: grid;
+  grid-template-columns: minmax(260px, 2fr) repeat(3, minmax(150px, 1fr));
+  gap: clamp(36px, 5vw, 76px);
+  align-items: start;
+  text-align: left;
+  color: #203E3E;
+}
+
+body.wl-v2 footer.v2-footer .footer-logo {
+  display: inline-block;
+  margin-bottom: 18px;
+}
+
+body.wl-v2 footer.v2-footer .footer-logo img {
+  height: 32px;
+  width: auto;
+  display: block;
+}
+
+body.wl-v2 footer.v2-footer > div:first-child p {
+  font-size: 15px;
+  line-height: 1.7;
+  color: #526E60;
+  margin: 0;
+  max-width: 34ch;
+}
+
+body.wl-v2 footer.v2-footer .footer-social {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+body.wl-v2 footer.v2-footer .footer-social a {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: #F4F0E7;
+  color: #203E3E;
+  transition: background .2s ease, color .2s ease, transform .2s ease;
+}
+
+body.wl-v2 footer.v2-footer .footer-social a:hover {
+  background: #203E3E;
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+body.wl-v2 footer.v2-footer .footer-social svg {
+  width: 17px;
+  height: 17px;
+}
+
+body.wl-v2 footer.v2-footer > div:not(:first-child) {
+  border-left: 1px solid rgba(32, 62, 62, .08);
+  padding-left: clamp(20px, 2.5vw, 32px);
+}
+
+body.wl-v2 footer.v2-footer b {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: #203E3E;
+  margin: 0 0 18px;
+}
+
+body.wl-v2 footer.v2-footer a:not(.footer-logo):not(.footer-social a) {
+  display: block;
+  margin: 11px 0;
+  padding: 2px 0;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: #526E60;
+  text-decoration: none;
+  transition: color .2s ease, transform .2s ease;
+}
+
+body.wl-v2 footer.v2-footer a:not(.footer-logo):not(.footer-social a):hover {
+  color: #203E3E;
+  transform: translateX(3px);
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  body.wl-v2 .hero .heroCopy {
+    max-width: 100%;
+  }
+  body.wl-v2 .strip .service-set {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  body.wl-v2 #questions.section.faq,
+  body.wl-v2 #newsletter .newsletter-card,
+  body.wl-v2 #weight-loss-guide .guide-banner {
+    grid-template-columns: 1fr;
+  }
+  body.wl-v2 footer.v2-footer {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px 24px;
+  }
+  body.wl-v2 footer.v2-footer > div:first-child {
+    grid-column: 1 / -1;
+  }
+  body.wl-v2 footer.v2-footer > div:not(:first-child) {
+    border-left: 0;
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  body.wl-v2 > header nav {
+    display: none;
+  }
+  body.wl-v2 #newsletter .newsletter-form {
+    flex-direction: column;
+    align-items: stretch;
+    border-radius: 20px;
+    padding: 10px;
+  }
+  body.wl-v2 #newsletter .newsletter-form button {
+    width: 100%;
+  }
+  body.wl-v2 footer.v2-footer {
+    grid-template-columns: 1fr;
+  }
+}
