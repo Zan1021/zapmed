@@ -8,6 +8,7 @@
                 </a>
             </div>
             <div class="hidden md:flex items-center space-x-8">
+                <a href="/" class="relative text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors pb-1 group">Home<span class="absolute bottom-0 left-0 w-0 h-0.5 bg-zapmed-600 group-hover:w-full transition-all duration-300"></span></a>
                 <!-- All Treatments Mega Menu Trigger -->
                 <button
                     @mouseenter="megaOpen = true"
@@ -487,6 +488,7 @@
     <!-- Mobile Menu -->
     <div x-show="mobileOpen" x-transition x-cloak class="md:hidden bg-white border-b border-gray-200 shadow-lg max-h-[80vh] overflow-y-auto">
         <div class="px-4 py-4 space-y-4">
+            <a href="/" class="block text-sm font-medium text-gray-600 hover:text-gray-900">Home</a>
             <a href="/#how-it-works" class="block text-sm font-medium text-gray-600 hover:text-gray-900">How It Works</a>
             <a href="/#membership" class="block text-sm font-medium text-gray-600 hover:text-gray-900">Pricing</a>
             <a href="/#care-team" class="block text-sm font-medium text-gray-600 hover:text-gray-900">Our Doctors</a>
