@@ -435,7 +435,7 @@
                     @foreach($megaCategories as $cat)
                         <a href="{{ $cat['href'] }}" class="zm-mega-tile" style="--zm-accent: {{ $cat['accent'] }};">
                             <span class="zm-mega-thumb">
-                                <img src="{{ $cat['img'] }}" alt="{{ $cat['name'] }}" width="48" height="48" loading="lazy" decoding="async">
+                                <img src="{{ $cat['img'] }}" alt="{{ $cat['name'] }}" width="48" height="48" decoding="async">
                             </span>
                             <span class="zm-mega-text">
                                 <span class="zm-mega-title">{{ $cat['name'] }}</span>
@@ -497,7 +497,7 @@
                 <div class="space-y-1.5">
                     @foreach($megaCategories as $cat)
                         <a href="{{ $cat['href'] }}" class="flex items-center gap-3 py-1.5 text-sm font-medium text-gray-800 hover:text-zapmed-600">
-                            <img src="{{ $cat['img'] }}" alt="{{ $cat['name'] }}" width="32" height="32" class="w-8 h-8 rounded-lg object-cover flex-shrink-0" loading="lazy" decoding="async">
+                            <img src="{{ $cat['img'] }}" alt="{{ $cat['name'] }}" width="32" height="32" class="w-8 h-8 rounded-lg object-cover flex-shrink-0" decoding="async">
                             <span>{{ $cat['name'] }}</span>
                         </a>
                     @endforeach
