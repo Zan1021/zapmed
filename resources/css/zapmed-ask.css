@@ -1,0 +1,286 @@
+/* AI answer card under the "Ask a question or search a topic" bars. Spec: .kiro/specs/ai-assistant-knowledge/ */
+
+.zm-ask-results {
+  max-width: 900px;
+  margin: 18px auto 0;
+}
+
+#search-results:has(.zm-ask-card),
+#search-results:has(.zm-ask-loading) {
+  max-width: 900px;
+  margin: 18px auto 0;
+}
+
+.zm-ask-loading {
+  text-align: center;
+  color: var(--muted, #526e60);
+  font-size: 15px;
+  margin: 8px 0;
+}
+
+.zm-ask-card {
+  background: #fff;
+  border-radius: 24px;
+  padding: 26px 30px;
+  box-shadow: 0 10px 30px rgba(32, 62, 62, 0.08);
+  color: var(--ink, #203e3e);
+  text-align: left;
+}
+
+.zm-ask-card:focus {
+  outline: none;
+}
+
+.zm-ask-question {
+  margin: 0 0 12px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--teal, #2e767f);
+}
+
+.zm-ask-answer p {
+  margin: 0 0 12px;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.zm-ask-link {
+  display: inline-block;
+  margin: 6px 0 4px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  background: var(--forest, #203e3e);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.zm-ask-link:hover,
+.zm-ask-link:focus-visible {
+  background: var(--teal, #2e767f);
+}
+
+.zm-ask-feedback {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--muted, #526e60);
+}
+
+.zm-ask-thumb {
+  border: 1px solid #afc1b8;
+  background: transparent;
+  color: inherit;
+  border-radius: 999px;
+  padding: 4px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.zm-ask-thumb:hover:not(:disabled),
+.zm-ask-thumb:focus-visible {
+  border-color: var(--teal, #2e767f);
+}
+
+.zm-ask-thumb:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.zm-ask-lead {
+  margin-top: 22px;
+  padding: 20px 22px;
+  background: var(--soft-teal, #e8f3f2);
+  border-radius: 18px;
+}
+
+.zm-ask-lead h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.zm-ask-lead p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.zm-ask-lead label {
+  display: block;
+  margin: 10px 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.zm-ask-lead input[type='email'],
+.zm-ask-lead input[type='text'],
+.zm-ask-lead input[type='tel'] {
+  width: 100%;
+  max-width: 420px;
+  padding: 10px 14px;
+  border: 1px solid #afc1b8;
+  border-radius: 12px;
+  font: inherit;
+  background: #fff;
+}
+
+.zm-ask-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.zm-ask-lead .zm-ask-consent {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 1.4;
+  margin-top: 14px;
+}
+
+.zm-ask-consent input {
+  margin-top: 3px;
+}
+
+.zm-ask-consent a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.zm-ask-submit {
+  margin-top: 14px;
+  padding: 11px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--forest, #203e3e);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.zm-ask-submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.zm-ask-lead-msg {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: #8a2f2f;
+}
+
+.zm-ask-lead-done {
+  margin: 0;
+  font-weight: 600;
+}
+
+.zm-ask-note {
+  margin: 18px 0 0;
+  font-size: 12.5px;
+  color: var(--muted, #526e60);
+}
+
+@media (max-width: 640px) {
+  .zm-ask-card {
+    padding: 20px 18px;
+    border-radius: 18px;
+  }
+
+  .zm-ask-answer p {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .zm-ask-card {
+    animation: zm-ask-in 0.25s ease both;
+  }
+
+  @keyframes zm-ask-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* The home page styles reset links and buttons; these rules win over them. */
+.zapmed-home .zm-ask-card a.zm-ask-link,
+.zapmed-home .zm-ask-card a.zm-ask-link:visited {
+  display: inline-block;
+  background: #203e3e;
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.2;
+  padding: 12px 22px;
+  border-radius: 999px;
+  text-decoration: none;
+}
+
+.zapmed-home .zm-ask-card a.zm-ask-link:hover,
+.zapmed-home .zm-ask-card a.zm-ask-link:focus-visible {
+  background: #2e767f;
+  color: #fff;
+}
+
+.zapmed-home .zm-ask-card button.zm-ask-thumb {
+  border: 1px solid #afc1b8;
+  background: #fff;
+  color: #203e3e;
+  border-radius: 999px;
+  padding: 5px 16px;
+  font-size: 14px;
+  min-width: 52px;
+  cursor: pointer;
+}
+
+.zapmed-home .zm-ask-card button.zm-ask-thumb:hover:not(:disabled),
+.zapmed-home .zm-ask-card button.zm-ask-thumb:focus-visible {
+  border-color: #2e767f;
+  background: #e8f3f2;
+}
+
+.zapmed-home .zm-ask-card button.zm-ask-submit {
+  background: #203e3e;
+  color: #fff;
+  border-radius: 999px;
+  padding: 11px 22px;
+  font-size: 15px;
+}
+
+.zapmed-home .zm-ask-card .zm-ask-lead input[type='email'],
+.zapmed-home .zm-ask-card .zm-ask-lead input[type='text'],
+.zapmed-home .zm-ask-card .zm-ask-lead input[type='tel'] {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  border: 1px solid #afc1b8;
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: #fff;
+  color: #203e3e;
+}
+
+.zapmed-home .zm-ask-card .zm-ask-lead input[type='checkbox'] {
+  -webkit-appearance: checkbox;
+  appearance: auto;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  margin: 2px 0 0;
+  padding: 0;
+  flex: none;
+  accent-color: #203e3e;
+}

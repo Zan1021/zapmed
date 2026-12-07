@@ -6,6 +6,7 @@ use App\Enums\CrmFlagKind;
 use App\Enums\FunnelStage;
 use App\Models\CrmFlag;
 use App\Models\CrmFunnelEvent;
+use App\Models\AiLead;
 use App\Models\CrmLead;
 use App\Models\CrmNote;
 use App\Models\User;
@@ -33,7 +34,17 @@ class LeadFunnel
             return $existing;
         }
 
-        return DB::transaction(function () use ($patient, $attributes) {
+        $enquiry = $this->websiteEnquiryFor($patient);
+        if ($enquiry) {
+            // The person first asked the website assistant: keep where they came from.
+            $attributes += [
+                'source' => 'ai_assistant',
+                'channel' => $enquiry->source_label,
+                'metadata' => ['ai_lead_id' => $enquiry->id, 'first_question' => $enquiry->question],
+            ];
+        }
+
+        return DB::transaction(function () use ($patient, $attributes, $enquiry) {
             $lead = CrmLead::create(array_merge([
                 'patient_id' => $patient->id,
                 'current_stage' => config('crm.initial_stage'),
@@ -45,12 +56,36 @@ class LeadFunnel
                 'from_stage' => null,
                 'to_stage' => $lead->current_stage->value,
                 'actor' => $attributes['actor'] ?? 'system',
-                'notes' => 'Lead created',
+                'notes' => $enquiry ? 'Lead created (first contact: '.$enquiry->source_label.')' : 'Lead created',
                 'occurred_at' => now(),
             ]);
 
+            if ($enquiry) {
+                $enquiry->update(['patient_id' => $patient->id]);
+            }
+
             return $lead;
         });
+    }
+
+    /**
+     * A website enquiry (AI assistant) left with the same email before this person had an account.
+     * Never lets a lookup problem stop the lead from being created.
+     */
+    private function websiteEnquiryFor(User $patient): ?AiLead
+    {
+        try {
+            if (! $patient->email) {
+                return null;
+            }
+
+            return AiLead::whereNull('patient_id')
+                ->where('email', mb_strtolower(trim($patient->email)))
+                ->oldest()
+                ->first();
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     /**

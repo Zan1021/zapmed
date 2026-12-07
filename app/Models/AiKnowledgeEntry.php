@@ -14,8 +14,29 @@ class AiKnowledgeEntry extends Model
         'is_active',
         'sort_order',
         'created_by',
+        'link_url',
+        'source_question_id',
     ];
 
+    protected static function booted(): void
+    {
+        // Keep the AI search index in step with admin edits (spec: ai-assistant-knowledge).
+        static::saved(function (self $entry) {
+            try {
+                app(\App\Services\Assistant\KnowledgeIndexer::class)->indexEntry($entry);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        });
+
+        static::deleted(function (self $entry) {
+            try {
+                app(\App\Services\Assistant\KnowledgeIndexer::class)->removeEntry($entry);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        });
+    }
     protected function casts(): array
     {
         return [

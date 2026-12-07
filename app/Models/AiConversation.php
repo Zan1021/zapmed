@@ -15,12 +15,17 @@ class AiConversation extends Model
         'ip_address',
         'user_agent',
         'source_page',
+        'answer_source',
+        'answered',
+        'top_score',
+        'feedback',
     ];
 
     protected function casts(): array
     {
         return [
             'had_match' => 'boolean',
+            'answered' => 'boolean',
         ];
     }
 

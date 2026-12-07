@@ -3,7 +3,11 @@
 namespace App\Livewire\Admin;
 
 use App\Models\AiConversation;
+use App\Models\AiKnowledgeChunk;
 use App\Models\AiKnowledgeEntry;
+use App\Models\AiUnansweredQuestion;
+use App\Services\Assistant\KnowledgeIndexer;
+use App\Services\Assistant\UnansweredQuestionService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Url;
@@ -16,7 +20,7 @@ class AiManagement extends Component
 
     // Tab state
     #[Url]
-    public string $tab = 'stats';
+    public string $tab = 'unanswered';
 
     // Knowledge entry form
     public bool $showForm = false;
@@ -24,6 +28,12 @@ class AiManagement extends Component
     public string $title = '';
     public string $category = 'general';
     public string $content = '';
+
+    // Unanswered questions inbox
+    public string $unansweredFilter = 'open'; // open | answered | dismissed
+    public ?int $answeringId = null;
+    public string $answerText = '';
+    public string $answerLink = '';
 
     // Conversations filter
     public string $filterMatch = ''; // all, matched, unmatched
@@ -37,7 +47,7 @@ class AiManagement extends Component
             'matched_rate' => AiConversation::count() > 0
                 ? round((AiConversation::matched()->count() / AiConversation::count()) * 100, 1)
                 : 0,
-            'unmatched_count' => AiConversation::unmatched()->count(),
+            'unmatched_count' => AiConversation::where('answered', false)->count(),
             'knowledge_entries' => AiKnowledgeEntry::count(),
         ];
     }
@@ -71,6 +81,101 @@ class AiManagement extends Component
             ->get();
     }
 
+    // ---- Unanswered questions inbox (spec: .kiro/specs/ai-assistant-knowledge/) ----
+
+    public function getUnansweredListProperty()
+    {
+        return AiUnansweredQuestion::query()
+            ->where('status', $this->unansweredFilter)
+            ->orderByDesc('ask_count')
+            ->orderByDesc('last_asked_at')
+            ->limit(100)
+            ->get();
+    }
+
+    public function getUnansweredCountsProperty(): array
+    {
+        return [
+            'open' => AiUnansweredQuestion::where('status', 'open')->count(),
+            'answered' => AiUnansweredQuestion::where('status', 'answered')->count(),
+            'dismissed' => AiUnansweredQuestion::where('status', 'dismissed')->count(),
+        ];
+    }
+
+    public function getFeedbackStatsProperty(): array
+    {
+        return [
+            'helpful' => AiConversation::where('feedback', 1)->count(),
+            'not_helpful' => AiConversation::where('feedback', -1)->count(),
+            'worst' => AiConversation::where('feedback', -1)->latest()->limit(5)->get(['id', 'question', 'created_at']),
+        ];
+    }
+
+    public function getIndexStatusProperty(): array
+    {
+        return [
+            'by_source' => AiKnowledgeChunk::selectRaw('source_type, count(*) as pieces')->groupBy('source_type')->pluck('pieces', 'source_type')->all(),
+            'total' => AiKnowledgeChunk::count(),
+            'last_indexed' => AiKnowledgeChunk::max('indexed_at'),
+            'configured' => ! empty(config('services.openai.api_key')),
+        ];
+    }
+
+    public function startAnswer(int $id): void
+    {
+        $question = AiUnansweredQuestion::findOrFail($id);
+        $this->answeringId = $question->id;
+        $this->answerText = (string) $question->answer;
+        $this->answerLink = (string) $question->answer_link;
+        $this->resetValidation();
+    }
+
+    public function cancelAnswer(): void
+    {
+        $this->answeringId = null;
+        $this->answerText = '';
+        $this->answerLink = '';
+        $this->resetValidation();
+    }
+
+    public function saveAnswer(UnansweredQuestionService $service): void
+    {
+        $this->validate([
+            'answerText' => 'required|string|min:10|max:2000',
+            'answerLink' => ['nullable', 'string', 'max:255', 'regex:#^(/[A-Za-z0-9\-_/\#?=&.]*|https?://\S+)$#'],
+        ], [
+            'answerLink.regex' => 'Use a page on this site such as /gp-consult, or a full web address starting with https://',
+        ]);
+
+        $question = AiUnansweredQuestion::findOrFail($this->answeringId);
+        $service->answer($question, trim($this->answerText), trim($this->answerLink) ?: null, Auth::id());
+
+        $this->cancelAnswer();
+        session()->flash('message', 'Answer saved. The AI will use it from now on, including for similar questions.');
+    }
+
+    public function dismissQuestion(int $id, UnansweredQuestionService $service): void
+    {
+        $service->dismiss(AiUnansweredQuestion::findOrFail($id));
+        session()->flash('message', 'Question dismissed.');
+    }
+
+    public function reopenQuestion(int $id): void
+    {
+        AiUnansweredQuestion::whereKey($id)->where('status', 'dismissed')->update(['status' => 'open']);
+    }
+
+    public function refreshIndex(KnowledgeIndexer $indexer): void
+    {
+        if (empty(config('services.openai.api_key'))) {
+            session()->flash('message', 'The OpenAI key is not set on this server, so the index cannot be refreshed.');
+
+            return;
+        }
+
+        $stats = $indexer->reindex();
+        session()->flash('message', "Index refreshed: {$stats['embedded']} updated, {$stats['unchanged']} unchanged, {$stats['removed']} removed, {$stats['failed']} failed.");
+    }
     // Knowledge CRUD
     public function createEntry(): void
     {

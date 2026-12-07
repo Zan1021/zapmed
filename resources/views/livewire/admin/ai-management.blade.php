@@ -36,12 +36,129 @@
     </div>
 
     <!-- Tabs -->
-    <div class="flex space-x-1 bg-gray-100 rounded-lg p-1 w-fit mb-6">
-        <button wire:click="$set('tab', 'stats')" class="px-4 py-2 rounded-md text-sm font-medium transition-colors {{ $tab === 'stats' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700' }}">Insights</button>
+    <div class="flex flex-wrap gap-1 bg-gray-100 rounded-lg p-1 w-fit mb-6">
+        <button wire:click="$set('tab', 'unanswered')" class="px-4 py-2 rounded-md text-sm font-medium transition-colors {{ $tab === 'unanswered' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700' }}">
+            Unanswered
+            @if($this->unansweredCounts['open'] > 0)
+                <span class="ml-1 text-xs font-semibold bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full">{{ $this->unansweredCounts['open'] }}</span>
+            @endif
+        </button>        <button wire:click="$set('tab', 'stats')" class="px-4 py-2 rounded-md text-sm font-medium transition-colors {{ $tab === 'stats' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700' }}">Insights</button>
         <button wire:click="$set('tab', 'conversations')" class="px-4 py-2 rounded-md text-sm font-medium transition-colors {{ $tab === 'conversations' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700' }}">Conversations</button>
         <button wire:click="$set('tab', 'knowledge')" class="px-4 py-2 rounded-md text-sm font-medium transition-colors {{ $tab === 'knowledge' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700' }}">Teach AI</button>
-    </div>
+        <button wire:click="$set('tab', 'index')" class="px-4 py-2 rounded-md text-sm font-medium transition-colors {{ $tab === 'index' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700' }}">Index &amp; Quality</button>    </div>
 
+    <!-- Unanswered Tab -->
+    @if($tab === 'unanswered')
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100">
+        <div class="p-5 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h3 class="text-sm font-semibold text-gray-900">Questions the website could not answer</h3>
+                <p class="text-xs text-gray-500 mt-1">Write the answer once. The AI uses it from then on, including for similar wording.</p>
+            </div>
+            <div class="flex gap-1 bg-gray-100 rounded-lg p-1 text-xs">
+                @foreach(['open' => 'Open', 'answered' => 'Answered', 'dismissed' => 'Dismissed'] as $key => $label)
+                    <button wire:click="$set('unansweredFilter', '{{ $key }}')" class="px-3 py-1.5 rounded-md font-medium {{ $unansweredFilter === $key ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700' }}">
+                        {{ $label }} ({{ $this->unansweredCounts[$key] }})
+                    </button>
+                @endforeach
+            </div>
+        </div>
+
+        <div class="divide-y divide-gray-50">
+            @forelse($this->unansweredList as $item)
+                <div class="p-5" wire:key="uq-{{ $item->id }}">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium text-gray-900">{{ $item->example_question }}</p>
+                            <p class="text-xs text-gray-500 mt-1">
+                                Asked {{ $item->ask_count }} time{{ $item->ask_count === 1 ? '' : 's' }}
+                                &middot; last {{ $item->last_asked_at?->diffForHumans() }}
+                                @if($item->last_source_page) &middot; from {{ $item->last_source_page }} @endif
+                            </p>
+                            @if($item->status === 'answered')
+                                <div class="mt-3 bg-green-50 border border-green-100 rounded-lg p-3 text-sm text-gray-700">
+                                    <p class="whitespace-pre-line">{{ $item->answer }}</p>
+                                    @if($item->answer_link)<p class="text-xs text-gray-500 mt-2">Link: {{ $item->answer_link }}</p>@endif
+                                    <p class="text-xs text-gray-400 mt-2">Answered {{ $item->answered_at?->diffForHumans() }} by {{ $item->answeredBy?->name ?? 'admin' }}. Edit it under Teach AI.</p>
+                                </div>
+                            @endif
+                        </div>
+                        @if($item->status === 'open')
+                            <div class="flex gap-2">
+                                <button wire:click="startAnswer({{ $item->id }})" class="px-3 py-1.5 text-xs font-medium bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">Answer</button>
+                                <button wire:click="dismissQuestion({{ $item->id }})" wire:confirm="Dismiss this question?" class="px-3 py-1.5 text-xs font-medium bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200">Dismiss</button>
+                            </div>
+                        @elseif($item->status === 'dismissed')
+                            <button wire:click="reopenQuestion({{ $item->id }})" class="px-3 py-1.5 text-xs font-medium bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200">Reopen</button>
+                        @endif
+                    </div>
+
+                    @if($answeringId === $item->id)
+                        <form wire:submit="saveAnswer" class="mt-4 space-y-3 bg-gray-50 rounded-lg p-4">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">Your answer (visitors will see this, so keep it clear and simple)</label>
+                                <textarea wire:model="answerText" rows="4" maxlength="2000" class="w-full rounded-lg border-gray-300 text-sm"></textarea>
+                                @error('answerText') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">Page to send them to (optional), e.g. /gp-consult</label>
+                                <input type="text" wire:model="answerLink" maxlength="255" class="w-full rounded-lg border-gray-300 text-sm">
+                                @error('answerLink') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                            </div>
+                            <div class="flex gap-2">
+                                <button type="submit" class="px-4 py-2 text-sm font-medium bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">Save answer</button>
+                                <button type="button" wire:click="cancelAnswer" class="px-4 py-2 text-sm font-medium bg-white border border-gray-200 text-gray-600 rounded-lg">Cancel</button>
+                            </div>
+                        </form>
+                    @endif
+                </div>
+            @empty
+                <div class="p-8 text-center text-sm text-gray-400">
+                    @if($unansweredFilter === 'open') Nothing waiting. Every question so far has been answered by the website. @else Nothing here. @endif
+                </div>
+            @endforelse
+        </div>
+    </div>
+    @endif
+
+    <!-- Index & Quality Tab -->
+    @if($tab === 'index')
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+            <h3 class="text-sm font-semibold text-gray-900">What the AI has read</h3>
+            <p class="text-xs text-gray-500 mt-1 mb-4">Treatment pages, FAQs, help articles and your own answers. It refreshes every night and whenever you save an answer.</p>
+            @if(! $this->indexStatus['configured'])
+                <p class="text-sm text-amber-700 bg-amber-50 border border-amber-100 rounded-lg p-3 mb-4">The OpenAI key is not set on this server. The AI is using its simple fallback.</p>
+            @endif
+            <dl class="text-sm space-y-2">
+                @foreach(['treatment' => 'Treatment pages', 'faq' => 'FAQs', 'page' => 'Care category pages', 'help' => 'Help articles', 'admin' => 'Your answers'] as $key => $label)
+                    <div class="flex justify-between"><dt class="text-gray-600">{{ $label }}</dt><dd class="font-medium text-gray-900">{{ $this->indexStatus['by_source'][$key] ?? 0 }} pieces</dd></div>
+                @endforeach
+                <div class="flex justify-between border-t border-gray-100 pt-2"><dt class="text-gray-600">Last refreshed</dt><dd class="font-medium text-gray-900">{{ $this->indexStatus['last_indexed'] ? \Illuminate\Support\Carbon::parse($this->indexStatus['last_indexed'])->diffForHumans() : 'never' }}</dd></div>
+            </dl>
+            <button wire:click="refreshIndex" wire:loading.attr="disabled" class="mt-5 px-4 py-2 text-sm font-medium bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 disabled:opacity-60">
+                <span wire:loading.remove wire:target="refreshIndex">Refresh now</span>
+                <span wire:loading wire:target="refreshIndex">Refreshing...</span>
+            </button>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+            <h3 class="text-sm font-semibold text-gray-900">How visitors rate the answers</h3>
+            <div class="flex gap-6 mt-4">
+                <div><p class="text-2xl font-bold text-green-600">{{ $this->feedbackStats['helpful'] }}</p><p class="text-xs text-gray-500">Helpful</p></div>
+                <div><p class="text-2xl font-bold text-amber-600">{{ $this->feedbackStats['not_helpful'] }}</p><p class="text-xs text-gray-500">Not helpful</p></div>
+            </div>
+            <h4 class="text-xs font-semibold text-gray-500 uppercase mt-6 mb-2">Latest "not helpful" questions</h4>
+            <ul class="text-sm text-gray-700 space-y-1">
+                @forelse($this->feedbackStats['worst'] as $row)
+                    <li class="truncate">{{ $row->question }}</li>
+                @empty
+                    <li class="text-gray-400">None yet.</li>
+                @endforelse
+            </ul>
+        </div>
+    </div>
+    @endif
     <!-- Stats Tab -->
     @if($tab === 'stats')
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">

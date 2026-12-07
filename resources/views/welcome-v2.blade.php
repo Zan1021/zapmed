@@ -11,7 +11,7 @@
 
     {{-- app.css = global brand tokens + Tailwind (nav, shared UI). zapmed-home-v2.css = the
          homepage look vendored 1:1 from Craig's mockup (2026-10-30), scoped to .zapmed-home. --}}
-    @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/css/zapmed-home-v2.css', 'resources/js/zapmed-home-v2.js'])
+    @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/css/zapmed-home-v2.css', 'resources/js/zapmed-home-v2.js', 'resources/js/zapmed-ask.js'])
     @include('partials.analytics')
     @include('partials.pwa-meta')
 </head>

@@ -64,8 +64,42 @@
                                 </div>
                                 <template x-if="msg.treatmentUrl">
                                     <a :href="msg.treatmentUrl" class="mt-2 inline-flex items-center px-3 py-1.5 bg-zapmed-600 hover:bg-zapmed-700 text-white text-xs font-medium rounded-lg transition-colors">
-                                        <span x-text="'View ' + msg.treatmentName + ' →'"></span>
+                                        <span x-text="'View ' + msg.treatmentName"></span>&nbsp;&rarr;
                                     </a>
+                                </template>
+
+                                <!-- Was this helpful? -->
+                                <template x-if="msg.conversationId">
+                                    <div class="mt-2 flex items-center gap-2 text-xs text-gray-500">
+                                        <span>Was this helpful?</span>
+                                        <button type="button" @click="rate(msg, 1)" :disabled="msg.rated" class="px-2 py-0.5 border border-gray-200 rounded-full hover:border-zapmed-500 disabled:opacity-50">Yes</button>
+                                        <button type="button" @click="rate(msg, -1)" :disabled="msg.rated" class="px-2 py-0.5 border border-gray-200 rounded-full hover:border-zapmed-500 disabled:opacity-50">No</button>
+                                        <span x-show="msg.rated" x-cloak>Thank you.</span>
+                                    </div>
+                                </template>
+
+                                <!-- Leave your email (only when the site could not answer) -->
+                                <template x-if="msg.needsLead">
+                                    <form @submit.prevent="submitLead(msg)" class="mt-3 bg-zapmed-50 border border-zapmed-100 rounded-xl p-3 space-y-2" novalidate>
+                                        <template x-if="!msg.lead.done">
+                                            <div class="space-y-2">
+                                                <p class="text-xs font-semibold text-gray-800">Want a personal answer?</p>
+                                                <p class="text-xs text-gray-600">Leave your email and our team will get back to you. Please do not include health details.</p>
+                                                <input type="email" x-model="msg.lead.email" placeholder="Your email" autocomplete="email" maxlength="190" aria-label="Your email"
+                                                       class="w-full rounded-lg border-gray-200 text-xs py-2">
+                                                <input type="text" x-model="msg.lead.name" placeholder="Name (optional)" autocomplete="name" maxlength="100" aria-label="Your name (optional)"
+                                                       class="w-full rounded-lg border-gray-200 text-xs py-2">
+                                                <input type="text" x-model="msg.lead.website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;">
+                                                <label class="flex items-start gap-2 text-[11px] text-gray-600 leading-snug">
+                                                    <input type="checkbox" x-model="msg.lead.consent" class="mt-0.5 rounded border-gray-300">
+                                                    <span>Zapmed may email me about my question. See our <a href="/privacy-policy" target="_blank" rel="noopener" class="underline">privacy policy</a>.</span>
+                                                </label>
+                                                <button type="submit" :disabled="msg.lead.busy" class="px-3 py-1.5 bg-zapmed-600 hover:bg-zapmed-700 disabled:bg-gray-300 text-white text-xs font-medium rounded-lg">Send my question</button>
+                                                <p class="text-xs text-red-600" x-show="msg.lead.error" x-text="msg.lead.error" role="status"></p>
+                                            </div>
+                                        </template>
+                                        <p x-show="msg.lead.done" x-cloak class="text-xs font-medium text-gray-800" role="status">Thank you. Our team will be in touch by email.</p>
+                                    </form>
                                 </template>
                             </div>
                         </div>
@@ -156,15 +190,20 @@ function aiChatWidget() {
                         'Content-Type': 'application/json',
                         'X-CSRF-TOKEN': csrfToken || '',
                     },
-                    body: JSON.stringify({ message: userMsg }),
+                    body: JSON.stringify({ message: userMsg, page: location.pathname }),
                 });
 
                 const data = await res.json();
                 this.messages.push({
                     role: 'ai',
                     text: data.response,
-                    treatmentUrl: data.treatment_url || null,
-                    treatmentName: data.treatment_name || '',
+                    treatmentUrl: data.page_url || data.treatment_url || null,
+                    treatmentName: data.page_title || data.treatment_name || '',
+                    needsLead: !!data.needs_lead_offer,
+                    conversationId: data.conversation_id || null,
+                    questionId: data.question_id || null,
+                    rated: false,
+                    lead: { email: '', name: '', website: '', consent: false, busy: false, done: false, error: '' },
                 });
             } catch (err) {
                 this.messages.push({
@@ -182,6 +221,50 @@ function aiChatWidget() {
             }
         },
 
+        async postJson(url, body) {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken || '' },
+                body: JSON.stringify(body),
+            });
+            let data = null;
+            try { data = await res.json(); } catch (e) { /* not json */ }
+            return { ok: res.ok, data };
+        },
+
+        async rate(msg, value) {
+            if (msg.rated || !msg.conversationId) return;
+            msg.rated = true;
+            try { await this.postJson('/api/ai-assistant/feedback', { conversation_id: msg.conversationId, value }); } catch (e) { /* ignore */ }
+        },
+
+        async submitLead(msg) {
+            const lead = msg.lead;
+            lead.error = '';
+            if (!/^\S+@\S+\.\S+$/.test((lead.email || '').trim())) { lead.error = 'Please enter a valid email address.'; return; }
+            if (!lead.consent) { lead.error = 'Please tick the box so we can email you.'; return; }
+
+            lead.busy = true;
+            try {
+                const res = await this.postJson('/api/ai-assistant/lead', {
+                    email: lead.email.trim(),
+                    name: lead.name || null,
+                    consent: true,
+                    website: lead.website || '',
+                    conversation_id: msg.conversationId,
+                    question_id: msg.questionId,
+                    page: location.pathname,
+                });
+                if (res.ok) { lead.done = true; }
+                else { lead.error = res.data?.message || 'Sorry, that did not go through. Please check your email and try again.'; }
+            } catch (e) {
+                lead.error = 'Sorry, that did not go through. Please try again.';
+            } finally {
+                lead.busy = false;
+                this.$nextTick(() => this.scrollToBottom());
+            }
+        },
         scrollToBottom() {
             const el = document.getElementById('chat-messages');
             if (el) el.scrollTop = el.scrollHeight;

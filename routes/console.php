@@ -31,3 +31,8 @@ Schedule::command('compliance:scan')->dailyAt('01:00')->withoutOverlapping();
 
 // Charge-at-booking: free up slots whose payment hold expired (patient didn't complete PayFast).
 Schedule::command('onboarding:release-expired-reservations')->everyFiveMinutes()->withoutOverlapping();
+
+// AI assistant: refresh the knowledge index nightly, email admin the new unanswered questions, purge old data.
+Schedule::command('assistant:reindex')->dailyAt('03:00')->withoutOverlapping();
+Schedule::command('assistant:send-digest')->dailyAt('08:00')->timezone('Africa/Johannesburg')->withoutOverlapping();
+Schedule::command('assistant:purge')->weeklyOn(0, '04:00')->withoutOverlapping();

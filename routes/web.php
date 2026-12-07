@@ -51,6 +51,10 @@ Route::get('sitemap.xml', [\App\Http\Controllers\SitemapController::class, 'inde
 // AI Health Assistant (public, rate-limited)
 Route::post('api/ai-assistant', [\App\Http\Controllers\AiAssistantController::class, 'ask'])
     ->name('ai.ask');
+Route::post('api/ai-assistant/lead', [\App\Http\Controllers\AiAssistantController::class, 'lead'])
+    ->name('ai.lead');
+Route::post('api/ai-assistant/feedback', [\App\Http\Controllers\AiAssistantController::class, 'feedback'])
+    ->name('ai.feedback');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', function () {
@@ -83,6 +87,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/pharmacy-orders', \App\Livewire\Admin\PharmacyOrders::class)->name('admin.pharmacy-orders');
         Route::get('/order-board', \App\Livewire\Admin\OrderBoard::class)->name('admin.order-board');
         Route::get('/leads-funnel', \App\Livewire\Admin\LeadsFunnel::class)->name('admin.leads-funnel');
+        Route::get('/website-enquiries', \App\Livewire\Admin\WebsiteEnquiries::class)->name('admin.website-enquiries');
         Route::get('/patient-360', \App\Livewire\Admin\PatientProfile360::class)->name('admin.patient-360');
         Route::get('/alerts', \App\Livewire\Admin\AlertsBoard::class)->name('admin.alerts');
         Route::get('/languages', \App\Livewire\Admin\LanguageSettings::class)->name('admin.languages');
