@@ -8,7 +8,7 @@ document.querySelector('#portraits').innerHTML = staff.map(([name,role],i) =>
 const rows = [
   ['Convenience','Online doctor consultation','In-person appointment'],
   ['Expertise','Weight-loss care with dietitian support','General practitioner assessment'],
-  ['Cost','R700 initially, then R450 per month','R800–R1,200 per visit'],
+  ['Cost','R450 per month','R800–R1,200 per visit'],
   ['Follow-ups','Care-team messaging between visits','Further appointments may carry a fee'],
   ['Delivery','Monthly delivery included','Availability and fees vary'],
   ['Support','Nutrition and habit coaching the whole way.','Support depends on the practice']
@@ -33,9 +33,15 @@ function drawTrend(){
 }
 document.querySelector('#replay').onclick = drawTrend;
 const observer = new IntersectionObserver(entries => {
-  if(entries.some(entry => entry.isIntersecting)){drawTrend();observer.disconnect();}
-},{threshold:.35});
-observer.observe(curve);
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      drawTrend();
+    } else {
+      curve.closest('figure')?.classList.remove('playing');
+    }
+  });
+},{threshold:.25});
+observer.observe(curve.closest('figure') || curve);
 
 const weightLossHero = document.querySelector('.hero');
 const floatingStart = document.getElementById('wl-floating-start');

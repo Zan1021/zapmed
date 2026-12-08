@@ -124,12 +124,28 @@ body.wl-v2 .hero {
   margin: 0;
 }
 
+/* Hero: the couple (cut out) sits on the brand green #2E767F, same idea as the women's health hero. */
+body.wl-v2 main > .hero {
+  background-color: #2E767F;
+  background-image:
+    radial-gradient(ellipse 52% 90% at 72% 62%, rgba(255, 255, 255, .13) 0%, rgba(255, 255, 255, 0) 70%),
+    url('book4/hero-cutout.webp');
+  background-repeat: no-repeat;
+  background-size: auto, auto 100%;
+  background-position: center, right 7vw bottom;
+  color: #fff;
+}
+
+body.wl-v2 main > .hero::before {
+  display: none;
+}
+
 body.wl-v2 .hero .heroCopy {
   max-width: min(52%, 620px);
 }
 
 body.wl-v2 .hero .label {
-  color: #2E767F;
+  color: #E3EEEA;
   margin: 0 0 18px;
 }
 
@@ -138,7 +154,7 @@ body.wl-v2 .hero h1 {
   line-height: 1.16;
   letter-spacing: -.035em;
   font-weight: 400;
-  color: #203E3E;
+  color: #fff;
   margin: 0 0 22px;
 }
 
@@ -153,35 +169,60 @@ body.wl-v2 .hero h1 em {
   line-height: 1.24;
   letter-spacing: -.015em;
   margin-top: 10px;
-  color: #2E767F;
+  color: #E3EEEA;
 }
 
 body.wl-v2 .hero .heroCopy > p:not(.label) {
   font-size: clamp(16px, 1.2vw, 18px);
   line-height: 1.6;
-  color: #526E60;
+  color: rgba(244, 240, 231, .92);
   margin: 0 0 32px;
   max-width: 44ch;
 }
 
 body.wl-v2 .hero .pill.hero-start {
-  background: #203E3E;
-  color: #fff;
+  background: #F4F0E7;
+  color: #203E3E;
+  border: 1px solid #F4F0E7;
+  box-shadow: 0 5px 24px rgba(9, 33, 36, .22);
   border-radius: 999px;
   padding: 15px 30px;
   font-weight: 600;
 }
 
 body.wl-v2 .hero .pill.hero-start:hover {
-  background: #2E767F;
+  background: #fff;
+  color: #203E3E;
+  border-color: #fff;
 }
 
 body.wl-v2 .hero .pill.hero-how {
-  background: rgba(255, 255, 255, .92);
-  color: #203E3E;
+  background: transparent;
+  color: #fff;
+  border: 1.5px solid rgba(255, 255, 255, .5);
   border-radius: 999px;
   padding: 15px 28px;
   font-weight: 600;
+}
+
+body.wl-v2 .hero .pill.hero-how:hover {
+  background: rgba(255, 255, 255, .14);
+  border-color: #fff;
+  color: #fff;
+}
+
+/* Hero on tablets and phones: text on top, couple underneath on the green */
+@media (max-width: 900px) {
+  body.wl-v2 main > .hero {
+    display: block;
+    min-height: 0;
+    padding: 40px 6vw clamp(280px, 62vw, 400px);
+    background-size: auto, auto clamp(260px, 58vw, 380px);
+    background-position: center, center bottom;
+  }
+  body.wl-v2 main > .hero .heroCopy {
+    max-width: none;
+  }
 }
 
 /* Static 4-icon pure white service strip (no slider, no pause button) */
@@ -546,10 +587,59 @@ body.wl-v2 #health-benefits.section {
 }
 
 body.wl-v2 #health-benefits .study-chart {
-  background: #203E3E;
+  background: radial-gradient(ellipse at top left, rgba(69, 136, 138, .48), transparent 72%), linear-gradient(145deg, #24575C 0%, #1B3B3C 100%);
   border-radius: 24px;
   padding: 32px;
   box-shadow: 0 18px 44px rgba(32, 62, 62, .14);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body.wl-v2 #health-benefits .study-chart svg path[fill^="url"] {
+    opacity: 0;
+  }
+  body.wl-v2 #health-benefits .study-chart.playing svg path[fill^="url"] {
+    animation: wl-ribbon-fade 1.6s ease-out .25s forwards;
+  }
+  body.wl-v2 #health-benefits .study-chart #curve {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    filter: drop-shadow(0 0 6px rgba(236, 247, 235, .38));
+  }
+  body.wl-v2 #health-benefits .study-chart.playing #curve {
+    animation: wl-draw-curve 2.6s cubic-bezier(.22, .61, .36, 1) forwards;
+  }
+  body.wl-v2 #health-benefits .study-chart .benefit-point {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  body.wl-v2 #health-benefits .study-chart.playing .benefit-point {
+    animation: wl-reveal-benefit .65s cubic-bezier(.22, 1, .36, 1) var(--delay) forwards;
+  }
+  body.wl-v2 #health-benefits .study-chart.playing .benefit-point circle:first-of-type {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: wl-node-pulse 2.6s ease-in-out calc(var(--delay) + .55s) infinite;
+  }
+}
+
+@keyframes wl-draw-curve {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes wl-ribbon-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes wl-reveal-benefit {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes wl-node-pulse {
+  0%, 100% { transform: scale(1); opacity: .22; }
+  50% { transform: scale(1.65); opacity: .48; }
 }
 
 /* 8. Patient experiences (.feedback): pure white section with warm paper cards */
