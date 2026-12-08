@@ -5,11 +5,11 @@
 --}}
 @php
     $stageNames = ['Assessment', 'Review', 'Your details', 'Book', 'Pay'];
-    $stageIndex = ['assessment' => 0, 'review' => 1, 'details' => 2, 'book' => 3, 'pay' => 4][$stage] ?? 0;
+    $stageIndex = ['care' => 0, 'assessment' => 0, 'review' => 1, 'details' => 2, 'book' => 3, 'pay' => 4][$stage] ?? 0;
     $screen = $stage === 'assessment' ? $this->currentScreen() : null;
     $progress = $this->progress;
     $inQuestions = $stage === 'assessment' && $screen;
-    $pct = $inQuestions ? $progress['percent'] : ($stageIndex + 1) * 20;
+    $pct = $stage === 'care' ? 0 : ($inQuestions ? $progress['percent'] : ($stageIndex + 1) * 20);
     $feeRand = 'R' . number_format($feeCents / 100, 0);
     $tdata = collect(config('treatments', []))->pluck('treatments')->collapse()->get($slug, []);
     $minutes = (int) ($tdata['duration'] ?? 30);
@@ -34,7 +34,7 @@
                 @endforeach
             </div>
             <div class="zprogress-copy">
-                <b>{{ $inQuestions ? 'Question ' . $progress['current'] . ' of ' . $progress['total'] : $stageNames[$stageIndex] }}</b>
+                <b>{{ $stage === 'care' ? 'Welcome' : ($inQuestions ? 'Question ' . $progress['current'] . ' of ' . $progress['total'] : $stageNames[$stageIndex]) }}</b>
                 <span>{{ $pct }}%</span>
             </div>
             <div class="zprogress-track"><i style="width:{{ $pct }}%"></i></div>
@@ -42,10 +42,13 @@
 
         <button type="button" class="iconbtn" aria-label="Close" onclick="location.href='/{{ $slug === 'weight-loss' ? 'weight-loss' : '' }}'">&times;</button>
     </div>
-    <div class="quizmain {{ $stage === 'assessment' ? 'assessment' : '' }} {{ $stage === 'review' ? 'review' : '' }} {{ $stage === 'details' ? 'details' : '' }} {{ $stage === 'book' ? 'wide' : '' }}">
+    <div class="quizmain {{ $stage === 'care' ? 'care' : '' }} {{ $stage === 'assessment' ? 'assessment' : '' }} {{ $stage === 'review' ? 'review' : '' }} {{ $stage === 'details' ? 'details' : '' }} {{ $stage === 'book' ? 'wide' : '' }}">
 
         {{-- ─────────────── ASSESSMENT ─────────────── --}}
-        @if($inQuestions)
+        @if($stage === 'care')
+            @include('livewire.patient.partials.journey-care')
+
+        @elseif($inQuestions)
             @php
                 $q = $screen['q'];
                 $children = $screen['children'];
@@ -67,6 +70,10 @@
                 @include('livewire.patient.partials.journey-field', ['q' => $child, 'answers' => $answers, 'child' => true])
             @endforeach
 
+            @if(($q['id'] ?? '') === 'CWL_BLOOD_TESTS_12M' && ($answers['CWL_BLOOD_TESTS_12M'] ?? null) === 'Yes')
+                @include('livewire.patient.partials.journey-blood-upload')
+            @endif
+
             <div class="actions">
                 @if($showContinue)
                     <button type="button" class="btn" wire:click="nextQuestion">Continue</button>
@@ -77,7 +84,7 @@
                 @if($cursor > 0)
                     <button type="button" class="btn secondary" data-nz="back" wire:click="prevQuestion">Back</button>
                 @else
-                    <a class="btn secondary" data-nz="back" href="/weight-loss">Back</a>
+                    @if($this->hasCareIntro())<button type="button" class="btn secondary" data-nz="back" wire:click="backToCare">Back</button>@else<a class="btn secondary" data-nz="back" href="/weight-loss">Back</a>@endif
                 @endif
             </div>
 

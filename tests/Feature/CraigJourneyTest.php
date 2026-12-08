@@ -26,6 +26,7 @@ class CraigJourneyTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config()->set('onboarding.care_intro_slugs', []); // these tests start on question 1
         config()->set('onboarding.enabled_slugs', ['weight-loss']);
         $this->artisan('questionbank:import-craig-weight-loss')->assertSuccessful();
 

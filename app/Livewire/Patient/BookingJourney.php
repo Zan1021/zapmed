@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 /**
  * Charge-at-booking onboarding JOURNEY (spec: .kiro/specs/charge-at-booking, restyled to Craig's final
@@ -33,15 +34,24 @@ use Livewire\Component;
  */
 class BookingJourney extends Component
 {
+    use WithFileUploads;
+
     public string $slug;
     public string $treatmentName = '';
     public int $feeCents = 0;
 
-    public string $stage = 'assessment'; // assessment|review|details|book|pay
+    public string $stage = 'assessment'; // care (optional welcome)|assessment|review|details|book|pay
 
     /** assessment */
     public array $answers = [];
     public int $cursor = 0;
+
+    /** welcome step: which plan the patient picked (only where config('onboarding.plans') lists the slug) */
+    public string $plan = 'subscription';
+
+    /** blood-test files: Livewire temp uploads + the names shown back to the patient. The real list lives in the SESSION (see stagedBloodFiles). */
+    public array $bloodUploads = [];
+    public array $bloodFileNames = [];
 
     /** review consents */
     public bool $reviewTruth = false;
@@ -97,6 +107,10 @@ class BookingJourney extends Component
         $this->feeCents = $this->resolveFeeCents($data);
         $this->selectedDate = now()->addDay()->format('Y-m-d');
 
+        if ($this->hasCareIntro()) {
+            $this->stage = 'care';
+        }
+
         foreach ($this->questions() as $q) {
             $type = $q['type'] ?? null;
             if ($type === 'checkbox' && ! isset($this->answers[$q['id']])) {
@@ -114,6 +128,144 @@ class BookingJourney extends Component
 
     // ── assessment ────────────────────────────────────────────────────────────────────────────────
 
+    /** Whether this treatment opens on the "Find your care" welcome step (config/onboarding.php). */
+    public function hasCareIntro(): bool
+    {
+        return in_array($this->slug, config('onboarding.care_intro_slugs', []), true);
+    }
+
+    public function startAssessment(): void
+    {
+        $this->stage = 'assessment';
+        $this->cursor = 0;
+    }
+
+    public function backToCare(): void
+    {
+        if ($this->hasCareIntro()) {
+            $this->stage = 'care';
+            $this->cursor = 0;
+        }
+    }
+
+    /** Plans on offer for this treatment (config/onboarding.php 'plans'); empty = no choice, the treatment's own fee applies. */
+    public function planOptions(): array
+    {
+        return (array) config('onboarding.plans.' . $this->slug, []);
+    }
+
+    public function hasPlanChoice(): bool
+    {
+        return count($this->planOptions()) > 1;
+    }
+
+    public function selectPlan(string $plan): void
+    {
+        if (! array_key_exists($plan, $this->planOptions())) {
+            return;
+        }
+        $this->plan = $plan;
+        $this->feeCents = $this->resolveFeeCents($this->treatmentData($this->slug));
+    }
+
+    /** The plan the patient chose, or the first listed one if the value is not a listed plan. Never trust the client value as-is. */
+    private function activePlan(): ?string
+    {
+        $options = $this->planOptions();
+        if (! $options) {
+            return null;
+        }
+
+        return array_key_exists($this->plan, $options) ? $this->plan : array_key_first($options);
+    }
+
+    // -- blood-test upload (weight loss: "Have you had blood tests in the past 12 months?" = Yes) ----------------
+
+    private const BLOOD_SESSION_KEY = 'journey_blood_files';
+    private const BLOOD_MAX_FILES = 5;
+
+    /** Files staged for this visitor. Kept in the server session, never in page state, so a visitor cannot point at someone else's file. */
+    private function stagedBloodFiles(): array
+    {
+        return (array) session(self::BLOOD_SESSION_KEY, []);
+    }
+
+    private function bloodDisk(): string
+    {
+        return (string) config('patient.health.records.disk');
+    }
+
+    public function updatedBloodUploads(): void
+    {
+        $this->resetErrorBag('bloodUploads');
+        $uploads = is_array($this->bloodUploads) ? $this->bloodUploads : [$this->bloodUploads];
+        $staged = $this->stagedBloodFiles();
+        $maxKb = (int) config('patient.health.records.max_kb', 10240);
+        $allowed = (array) config('patient.health.records.allowed_extensions', ['pdf', 'jpg', 'jpeg', 'png']);
+
+        foreach ($uploads as $file) {
+            if (count($staged) >= self::BLOOD_MAX_FILES) {
+                $this->addError('bloodUploads', 'You can add up to ' . self::BLOOD_MAX_FILES . ' files. Remove one to add another.');
+                break;
+            }
+            $ext = strtolower($file->getClientOriginalExtension());
+            if (! in_array($ext, $allowed, true) || $file->getSize() > $maxKb * 1024) {
+                $this->addError('bloodUploads', 'Upload a PDF, JPG or PNG file of 10 MB or less.');
+                continue;
+            }
+            $path = $file->storeAs('journey-uploads/' . bin2hex(random_bytes(8)), bin2hex(random_bytes(12)) . '.' . $ext, $this->bloodDisk());
+            $staged[] = [
+                'path' => $path,
+                'name' => mb_substr(basename($file->getClientOriginalName()), 0, 200),
+            ];
+        }
+
+        session([self::BLOOD_SESSION_KEY => $staged]);
+        $this->bloodFileNames = array_column($staged, 'name');
+        $this->bloodUploads = [];
+    }
+
+    public function removeBloodFile(int $index): void
+    {
+        $staged = $this->stagedBloodFiles();
+        if (! isset($staged[$index])) {
+            return;
+        }
+        \Illuminate\Support\Facades\Storage::disk($this->bloodDisk())->delete($staged[$index]['path']);
+        unset($staged[$index]);
+        $staged = array_values($staged);
+        session([self::BLOOD_SESSION_KEY => $staged]);
+        $this->bloodFileNames = array_column($staged, 'name');
+    }
+
+    /**
+     * Once the patient exists: move the staged files onto their file (same private storage and rules as
+     * Health Stats), but only if they still answered "Yes" to having blood tests. Staged copies are always removed.
+     */
+    private function attachBloodFiles(User $user): void
+    {
+        $staged = $this->stagedBloodFiles();
+        session()->forget(self::BLOOD_SESSION_KEY);
+        if (! $staged) {
+            return;
+        }
+
+        $disk = \Illuminate\Support\Facades\Storage::disk($this->bloodDisk());
+        $keep = ($this->answers['CWL_BLOOD_TESTS_12M'] ?? null) === 'Yes';
+
+        foreach ($staged as $item) {
+            try {
+                if ($keep && $disk->exists($item['path'])) {
+                    $file = new \Illuminate\Http\UploadedFile($disk->path($item['path']), $item['name'], null, null, true);
+                    app(\App\Services\Patient\HealthRecords::class)->upload($user, $user, $file, 'Blood test result');
+                }
+            } catch (\Throwable $e) {
+                Log::warning('BookingJourney blood file not attached', ['user' => $user->id, 'error' => $e->getMessage()]);
+            } finally {
+                $disk->delete($item['path']);
+            }
+        }
+    }
     public function questions(): array
     {
         $flow = app(AssessmentService::class)->flowFor($this->slug);
@@ -502,6 +654,7 @@ class BookingJourney extends Component
 
         $this->flushConsentLog($user);
         $this->saveMeasurementsToProfile($user);
+        $this->attachBloodFiles($user);
 
         $svc = app(AssessmentService::class);
         $onBank = $svc->categoryIdFor($this->slug) !== null;
@@ -794,7 +947,7 @@ class BookingJourney extends Component
             'start_time' => $this->selectedTime,
             'end_time' => $end,
             'duration_minutes' => $duration,
-            'reason' => $this->treatmentName . ' consultation',
+            'reason' => $this->treatmentName . ' consultation' . ($this->activePlan() === 'once_off' ? ' (once-off plan)' : ''),
             'communication_preference' => $this->mode === 'telephone' ? 'audio' : 'video',
             'notes' => $this->mode === 'telephone' ? 'Doctor to call: +27 ' . $this->contactPhone : null,
             'fee_amount' => $fee,
@@ -929,6 +1082,11 @@ class BookingJourney extends Component
 
     private function resolveFeeCents(array $data): int
     {
+        $plan = $this->activePlan();
+        if ($plan !== null) {
+            return (int) $this->planOptions()[$plan]['fee_cents'];
+        }
+
         return (int) ($data['price_once_off'] ?? config('onboarding.default_fee_cents', 45000));
     }
 

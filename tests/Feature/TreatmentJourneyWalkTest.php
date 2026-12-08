@@ -27,6 +27,7 @@ class TreatmentJourneyWalkTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config()->set('onboarding.care_intro_slugs', []); // these tests start on question 1
         config()->set('onboarding.enabled_slugs', ['*']);
         $this->artisan('questionbank:import-md')->assertSuccessful();
         $this->artisan('questionbank:approve-all', ['--force' => true])->assertSuccessful();

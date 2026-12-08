@@ -29,6 +29,7 @@ class OnboardingJourneyTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config()->set('onboarding.care_intro_slugs', []); // these tests start on question 1
         config()->set('onboarding.enabled_slugs', ['weight-loss']);
         config()->set('payfast.test_mode', true);
 
@@ -270,5 +271,93 @@ class OnboardingJourneyTest extends TestCase
     public function test_disabled_slug_is_404(): void
     {
         $this->get('/start/acne-treatment')->assertNotFound();
+    }
+
+    /** Walks the weight-loss journey to the pay stage; returns [component, date, time]. */
+    private function walkToPay(callable $beforeDetails = null): array
+    {
+        $this->liveWeightLossCategory();
+        $date = Carbon::today()->addDays(2)->format('Y-m-d');
+        $time = '09:00';
+        $this->bookableDoctor($date, $time);
+
+        $c = Livewire::test(BookingJourney::class, ['slug' => 'weight-loss']);
+        if ($beforeDetails) {
+            $beforeDetails($c);
+        }
+        $c->set('answers.WL_TAKEN', 'yes')->call('nextQuestion')
+          ->set('answers.WL_WEIGHT', '90')->call('nextQuestion')
+          ->set('reviewTruth', true)->set('reviewSideEffects', true)->call('toDetails')
+          ->set('name', 'Thabo Mokoena')->set('email', 'thabo@example.com')->set('cell', '82 000 0000')
+          ->set('idNumber', '8001015009087')->set('communication', 'WhatsApp')
+          ->set('password', 'CorrectHorse99')->set('passwordConfirm', 'CorrectHorse99')
+          ->set('consentCare', true)->call('sendOtp');
+        $c->set('otp', $this->captureOtp())->call('verifyOtp')->assertSet('verified', true);
+        $c->set('selectedDate', $date)->call('selectTime', $time)->set('mode', 'video')->call('toPay')
+          ->set('prescribingConsent', true);
+
+        return [$c, $date, $time];
+    }
+
+    public function test_once_off_plan_is_charged_r800_and_marked_on_the_booking(): void
+    {
+        [$c] = $this->walkToPay(fn ($c) => $c->call('selectPlan', 'once_off')->assertSet('feeCents', 80000));
+        $c->call('confirmAndPay')->assertRedirect();
+
+        $this->assertSame(80000, (int) Appointment::first()->fee_amount);
+        $this->assertSame(80000, (int) Payment::first()->amount);
+        $this->assertStringContainsString('once-off plan', (string) Appointment::first()->reason);
+    }
+
+    public function test_a_made_up_plan_value_falls_back_to_the_listed_plan_price(): void
+    {
+        [$c] = $this->walkToPay(fn ($c) => $c->set('plan', 'free'));
+        $c->call('confirmAndPay')->assertRedirect();
+
+        $this->assertSame(70000, (int) Appointment::first()->fee_amount);
+    }
+
+    public function test_blood_test_files_move_onto_the_patient_file_after_the_account_exists(): void
+    {
+        $disk = (string) config('patient.health.records.disk');
+        \Illuminate\Support\Facades\Storage::fake($disk);
+
+        [$c] = $this->walkToPay(function ($c) {
+            $c->set('answers.CWL_BLOOD_TESTS_12M', 'Yes')
+              ->set('bloodUploads', [\Illuminate\Http\UploadedFile::fake()->create('results.pdf', 120, 'application/pdf')])
+              ->assertSet('bloodFileNames', ['results.pdf']);
+        });
+
+        $user = User::where('email', 'thabo@example.com')->first();
+        $record = \App\Models\HealthRecord::where('patient_id', $user->id)->first();
+        $this->assertNotNull($record);
+        $this->assertSame('results.pdf', $record->original_name);
+        \Illuminate\Support\Facades\Storage::disk($disk)->assertExists($record->path);
+        $this->assertEmpty(\Illuminate\Support\Facades\Storage::disk($disk)->allFiles('journey-uploads'));
+    }
+
+    public function test_blood_test_files_are_dropped_if_the_patient_changes_the_answer_to_no(): void
+    {
+        $disk = (string) config('patient.health.records.disk');
+        \Illuminate\Support\Facades\Storage::fake($disk);
+
+        $this->walkToPay(function ($c) {
+            $c->set('answers.CWL_BLOOD_TESTS_12M', 'Yes')
+              ->set('bloodUploads', [\Illuminate\Http\UploadedFile::fake()->create('results.pdf', 50, 'application/pdf')])
+              ->set('answers.CWL_BLOOD_TESTS_12M', 'No');
+        });
+
+        $this->assertSame(0, \App\Models\HealthRecord::count());
+        $this->assertEmpty(\Illuminate\Support\Facades\Storage::disk($disk)->allFiles('journey-uploads'));
+    }
+
+    public function test_blood_test_upload_rejects_the_wrong_file_type(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake((string) config('patient.health.records.disk'));
+
+        Livewire::test(BookingJourney::class, ['slug' => 'weight-loss'])
+            ->set('bloodUploads', [\Illuminate\Http\UploadedFile::fake()->create('virus.exe', 10, 'application/octet-stream')])
+            ->assertHasErrors('bloodUploads')
+            ->assertSet('bloodFileNames', []);
     }
 }
