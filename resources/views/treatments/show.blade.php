@@ -41,6 +41,7 @@
     <a href="/" class="header-logo" aria-label="Zapmed home"><img src="/images/zapmed-logo.png" alt="zapmed"></a>
     <nav aria-label="Page sections">
         <a href="/">Home</a>
+        @include('partials.treatments-mega', ['part' => 'trigger'])
         <a href="{{ $categoryRoute }}">{{ $treatment['category'] }}</a>
         <a href="#journey">How it works</a>
         <a href="#plans">Care options</a>
@@ -327,5 +328,6 @@ document.querySelectorAll('.faq-panel .v2-prose button').forEach(btn => {
     });
 });
 </script>
+@include('partials.treatments-mega', ['part' => 'panel'])
 </body>
 </html>

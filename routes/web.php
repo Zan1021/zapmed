@@ -417,14 +417,14 @@ require __DIR__.'/auth.php';
 // Every "Get started" button on these pages goes straight to /start/{slug} (no sign-up first).
 // Women's health = design V2 (promoted from /womens-health-v2; V1 backup kept in womens-health.html).
 Route::get('womens-health', function () {
-    return response(file_get_contents(resource_path('treatment-pages-v3/womens-health-v2.html')), 200)
+    return response(\App\Support\TreatmentMegaMenu::inject(file_get_contents(resource_path('treatment-pages-v3/womens-health-v2.html'))), 200)
         ->header('Content-Type', 'text/html; charset=UTF-8')
         ->header('Cache-Control', 'no-cache, no-store, must-revalidate');
 })->name('category-page.womens-health');
 
 foreach (['weight-loss', 'mens-health', 'sexual-health', 'hair-loss', 'skincare', 'general-health'] as $categoryPage) {
     Route::get($categoryPage, function () use ($categoryPage) {
-        return response(file_get_contents(resource_path("treatment-pages-v3/{$categoryPage}.html")), 200)
+        return response(\App\Support\TreatmentMegaMenu::inject(file_get_contents(resource_path("treatment-pages-v3/{$categoryPage}.html"))), 200)
             ->header('Content-Type', 'text/html; charset=UTF-8');
     })->name("category-page.{$categoryPage}");
 }
