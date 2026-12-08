@@ -186,6 +186,85 @@ body.cat-v2 .cat-hero-copy h1 em { color: #DCE8E2; }
   margin-top: 26px;
 }
 .cat-hero-visual { display: none; }
+.cat-hero.no-hero-image {
+  background-image: radial-gradient(ellipse at 82% 24%, rgba(46, 118, 127, .34), transparent 60%),
+                    linear-gradient(135deg, #092124 0%, #153436 58%, #1B4246 100%);
+}
+.support-top.no-photo,
+.closing-section.no-photo {
+  grid-template-columns: minmax(0, 1fr);
+}
+.closing-section.no-photo .closing-copy {
+  max-width: 68ch;
+}
+.v2-prose h2, .v2-prose h3, .v2-prose h4 {
+  color: var(--ink);
+  font-weight: 600;
+  letter-spacing: -.02em;
+  margin: 24px 0 10px;
+}
+.v2-prose p, .v2-prose li {
+  color: var(--muted);
+  font-size: 15.5px;
+  line-height: 1.7;
+}
+.v2-prose ul, .v2-prose ol {
+  padding-left: 20px;
+  margin: 12px 0 18px;
+}
+.v2-prose-card {
+  background: #fff;
+  border: 1px solid rgba(32, 62, 62, .08);
+  border-radius: 24px;
+  padding: clamp(28px, 4vw, 48px);
+  box-shadow: 0 4px 24px rgba(32, 62, 62, .04);
+}
+/* Normalize legacy Alpine/Tailwind FAQ partials inside V2 FAQ panel */
+.faq-panel .v2-prose > div {
+  display: flex;
+  flex-direction: column;
+}
+.faq-panel .v2-prose > div > div {
+  border-bottom: 1px solid rgba(32, 62, 62, .09);
+  padding: 18px 0;
+}
+.faq-panel .v2-prose > div > div:last-child { border-bottom: 0; }
+.faq-panel .v2-prose button {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  font-size: 16.5px;
+  font-weight: 600;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+.faq-panel .v2-prose button svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--teal);
+  transition: transform .2s ease;
+}
+.faq-panel .v2-prose button[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.faq-panel .v2-prose [x-show] {
+  display: none;
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.68;
+  color: var(--muted);
+}
+.faq-panel .v2-prose [x-show].is-open {
+  display: block;
+}
 
 /* Hero Bottom Topic Cards */
 .cat-hero-bottom {

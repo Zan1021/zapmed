@@ -124,16 +124,18 @@ body.wl-v2 .hero {
   margin: 0;
 }
 
-/* Hero: the couple (cut out) sits on the brand green #2E767F, same idea as the women's health hero. */
+/* Hero: full-bleed deep ZapMed green #092124 matching Women's Health V2 and all category heroes */
 body.wl-v2 main > .hero {
-  background-color: #2E767F;
+  background-color: #092124;
   background-image:
-    radial-gradient(ellipse 52% 90% at 72% 62%, rgba(255, 255, 255, .13) 0%, rgba(255, 255, 255, 0) 70%),
-    url('book4/hero-cutout.webp');
+    linear-gradient(90deg, rgba(9, 33, 36, .88) 0%, rgba(9, 33, 36, .68) 32%, rgba(9, 33, 36, .12) 54%, rgba(9, 33, 36, 0) 74%),
+    linear-gradient(180deg, rgba(9, 33, 36, 0) 64%, rgba(9, 33, 36, .78) 92%, #092124 100%),
+    url('book4/wl-hero-bg-v4.webp');
   background-repeat: no-repeat;
-  background-size: auto, auto 100%;
-  background-position: center, right 7vw bottom;
+  background-size: cover;
+  background-position: 78% 18%;
   color: #fff;
+  min-height: clamp(500px, 44vw, 640px);
 }
 
 body.wl-v2 main > .hero::before {
