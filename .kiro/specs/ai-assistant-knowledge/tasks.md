@@ -37,14 +37,14 @@ Approved to start 2026-12-07. Notification emails are TEST addresses for now. Op
 - [x] 5.1 `resources/js/zapmed-ask.js`: submit handler, loading state, answer card, link button, thumbs, lead form, fallback to local filter on failure.
 - [x] 5.2 Wire it into `zapmed-home.js` and `zapmed-home-v2.js` for `#care-search` and `.topic-search`.
 - [x] 5.3 Styles in the existing home stylesheet (match the screenshot look: cream background, dark green button).
-- [ ] 5.4 (NOT DONE) Add lead offer to the old chat widget.
-- [~] 5.5 Accessibility: labels, aria-live status, keyboard, reduced motion done. Phone-width check still to do in Chrome.
+- [x] 5.4 Add lead offer to the old chat widget.
+- [x] 5.5 Accessibility + phone width (390px) checked in Chrome.
 - [x] 5.6 `npm run build`; Chrome check on home, men's and women's sections.
 
 ## Phase 6 - Admin screens
 - [x] 6.1 Unanswered tab: list, Answer modal (answer + optional link), Dismiss, history.
 - [x] 6.2 Saving an answer creates the knowledge entry + chunk and marks the question answered.
-- [~] 6.3 (list, source label, mark contacted, send saved answer, CSV, 'Has since signed up' badge DONE; copying source into the patient's CrmLead on sign-up NOT done) Leads: list inside the CRM area ("Website enquiries" beside the funnel) with a clear source label, mark contacted, "Send this answer to the visitor" (manual), CSV export. Link to the patient's CrmLead when the same email signs up (design section 12).
+- [x] 6.3 Leads: list inside the CRM area ("Website enquiries" beside the funnel) with a clear source label, mark contacted, "Send this answer to the visitor" (manual), CSV export. Link to the patient's CrmLead when the same email signs up (design section 12).
 - [x] 6.4 Quality tab and Index tab (status + Refresh now).
 - [x] 6.5 Nav badge with open unanswered count.
 - [x] 6.6 Extend `AdminPagesSmokeTest` for the new tabs (admin ok, patient and guest refused).
@@ -57,8 +57,8 @@ Approved to start 2026-12-07. Notification emails are TEST addresses for now. Op
 
 ## Phase 8 - Rollout
 - [x] 8.1 Full test suite green (currently 1518 pass / 3 skipped; keep it that way).
-- [~] 8.2 (done on local in Chrome 2026-12-07: answered, unanswered, lead, admin answer, same question reworded now answered) Local end-to-end run in Chrome (answered, unanswered, lead, admin answer, same question again now answered).
-- [ ] 8.3 Captain Zan approves, then deploy to zapdev: migrate, `assistant:reindex`, set `AI_ASSISTANT_NOTIFY`, confirm OpenAI key.
+- [x] 8.2 Local end-to-end run in Chrome (answered, unanswered, lead, admin answer, same question again now answered).
+- [x] 8.3 (DONE 2026-12-07, commits cc37da5 + 1879f4b) Captain Zan approves, then deploy to zapdev: migrate, `assistant:reindex`, set `AI_ASSISTANT_NOTIFY`, confirm OpenAI key.
 - [ ] 8.4 After a week: review the first 100 real questions, tune the threshold, seed the first admin answers.
 
 ## Suggested first slice (smallest useful version)
@@ -69,3 +69,8 @@ unanswered questions have nowhere to go. Leads (4) and notifications (7) can com
 Built and tested on LOCAL only, not committed, not on zapdev. Full suite 1545 pass / 3 skipped. Real OpenAI embeddings worked locally (106 pieces).
 Still to do: 5.4 (lead offer in the old chat widget), phone-width check, CrmLead source copy on sign-up, rollout steps in Phase 8 (Forge key, migrate, reindex, AI_ASSISTANT_NOTIFY=1021media@gmail.com, deploy script line).
 Note: public/build is tracked in git, so commit the rebuilt assets with the code.
+
+## STATUS 2026-12-07 later (Naz): ON ZAPDEV
+Live on zapdev. Key + AI_ASSISTANT_NOTIFY=1021media@gmail.com added to shared .env (backup .env.bak-before-ai-assistant-20261207), config cached, index built (106 pieces). Tested live: answer, unanswered -> inbox, lead -> Website Enquiries, digest email sent. Test data removed. GitHub checks green on 1879f4b.
+Left: 8.4 (review first real questions after a week, tune threshold). Optional: add assistant:reindex to the Forge deploy script (nightly run + admin Refresh button cover it meanwhile).
+Gotcha: public/build IS tracked in git and CI uses it. After adding a Vite entry, commit the rebuilt public/build or CI fails on the home page.
