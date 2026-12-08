@@ -25,23 +25,23 @@
 <div id="onboardingBody">
 
     <div class="quizhead">
-        <a href="/weight-loss" aria-label="Zapmed home"><img class="zonboarding-logo" src="/zapmed-v3/weight-loss/assessment/assets/zapmed-logo.png" alt="Zapmed"></a>
+        <a href="/weight-loss" aria-label="Zapmed home"><img class="zonboarding-logo" src="/images/zapmed-logo.png" alt="Zapmed"></a>
+
+        <div class="zjourney-progress">
+            <div class="zstage-labels">
+                @foreach($stageNames as $i => $label)
+                    <span class="{{ $i === $stageIndex ? 'active' : '' }} {{ $i < $stageIndex ? 'done' : '' }}">{{ $label }}</span>
+                @endforeach
+            </div>
+            <div class="zprogress-copy">
+                <b>{{ $inQuestions ? 'Question ' . $progress['current'] . ' of ' . $progress['total'] : $stageNames[$stageIndex] }}</b>
+                <span>{{ $pct }}%</span>
+            </div>
+            <div class="zprogress-track"><i style="width:{{ $pct }}%"></i></div>
+        </div>
+
         <button type="button" class="iconbtn" aria-label="Close" onclick="location.href='/{{ $slug === 'weight-loss' ? 'weight-loss' : '' }}'">&times;</button>
     </div>
-
-    <div class="zjourney-progress">
-        <div class="zstage-labels">
-            @foreach($stageNames as $i => $label)
-                <span class="{{ $i === $stageIndex ? 'active' : '' }} {{ $i < $stageIndex ? 'done' : '' }}">{{ $label }}</span>
-            @endforeach
-        </div>
-        <div class="zprogress-copy">
-            <b>{{ $inQuestions ? 'Question ' . $progress['current'] . ' of ' . $progress['total'] : $stageNames[$stageIndex] }}</b>
-            <span>{{ $pct }}%</span>
-        </div>
-        <div class="zprogress-track"><i style="width:{{ $pct }}%"></i></div>
-    </div>
-
     <div class="quizmain {{ $stage === 'assessment' ? 'assessment' : '' }} {{ $stage === 'review' ? 'review' : '' }} {{ $stage === 'details' ? 'details' : '' }} {{ $stage === 'book' ? 'wide' : '' }}">
 
         {{-- ─────────────── ASSESSMENT ─────────────── --}}
