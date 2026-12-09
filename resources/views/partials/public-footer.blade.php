@@ -46,7 +46,7 @@
             </div>
         </div>
         <div class="mt-8 pt-8 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p class="text-sm text-gray-400">&copy; {{ date('Y') }} Zapmed (Pty) Ltd. All rights reserved. Prescribed by HPCSA-registered doctors. Dispensed by regulated pharmacy partners.</p>
+            <p class="text-sm text-gray-400">&copy; {{ date('Y') }} Contro SACO (Pty) Ltd t/a Zapmed. All rights reserved. Prescribed by HPCSA-registered doctors. Dispensed by regulated pharmacy partners.</p>
             <div class="flex items-center gap-4">
                 <!-- Social Links -->
                 <div class="flex items-center gap-3">
