@@ -222,6 +222,8 @@ class SparWhatsAppFirstTest extends TestCase
 
     private function hook(array $value, ?string $secret = self::SECRET)
     {
+        // Real reports always say which number they are for.
+        $value += ['metadata' => ['phone_number_id' => (string) config('spar.whatsapp.phone_number_id')]];
         $body = json_encode(['object' => 'whatsapp_business_account', 'entry' => [['changes' => [['field' => 'messages', 'value' => $value]]]]]);
         $headers = ['CONTENT_TYPE' => 'application/json'];
         if ($secret !== null) {
@@ -316,6 +318,22 @@ class SparWhatsAppFirstTest extends TestCase
         $this->assertSame('do_not_contact', $p->outreach_status);
         $this->assertNotNull($p->metadata['wa_last_inbound_at'] ?? null);
         $this->assertSame('do_not_contact', app(SparOutreachService::class)->blockedReason($p));
+    }
+
+    public function test_events_for_another_number_on_the_same_app_are_ignored(): void
+    {
+        config(['spar.whatsapp.phone_number_id' => 'SPAR-NUMBER-ID']);
+        $p = $this->member();
+
+        // A STOP sent to ZapMed's own number must not touch the SPAR member.
+        $this->hook(['metadata' => ['phone_number_id' => 'ZAPMED-NUMBER-ID'],
+            'messages' => [['from' => '27821234567', 'type' => 'text', 'text' => ['body' => 'STOP']]]])->assertOk();
+        $this->assertFalse($p->fresh()->do_not_contact);
+
+        // The same STOP to the SPAR number does.
+        $this->hook(['metadata' => ['phone_number_id' => 'SPAR-NUMBER-ID'],
+            'messages' => [['from' => '27821234567', 'type' => 'text', 'text' => ['body' => 'STOP']]]])->assertOk();
+        $this->assertTrue($p->fresh()->do_not_contact);
     }
 
     public function test_an_ordinary_reply_only_opens_the_24_hour_window(): void

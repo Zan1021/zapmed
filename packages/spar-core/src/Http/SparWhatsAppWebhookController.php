@@ -66,6 +66,14 @@ class SparWhatsAppWebhookController
             foreach ((array) ($entry['changes'] ?? []) as $change) {
                 $value = (array) ($change['value'] ?? []);
 
+                // This Meta app also carries other numbers (ZapMed's own). Only act on
+                // events for the SPAR number, once its id is configured.
+                $ours = (string) config('spar.whatsapp.phone_number_id');
+                $theirs = (string) ($value['metadata']['phone_number_id'] ?? '');
+                if ($ours !== '' && $theirs !== $ours) {
+                    continue;
+                }
+
                 foreach ((array) ($value['statuses'] ?? []) as $status) {
                     $this->applyStatus((array) $status);
                 }
