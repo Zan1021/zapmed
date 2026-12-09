@@ -98,7 +98,7 @@ class MessagingDispatcher
             $this->channels['inapp']->send($patient, $payload);
         }
 
-        foreach ($this->priorityOrder() as $key) {
+        foreach ($this->priorityOrder($payload['channels'] ?? null) as $key) {
             $channel = $this->channels[$key] ?? null;
             if (!$channel instanceof MessagingChannel) {
                 continue;
@@ -113,7 +113,9 @@ class MessagingDispatcher
 
         // Implicit safety net: ensure SMS fallback is attempted even if it was
         // not in the configured list, so a contactable patient never goes dark.
-        if (!in_array('sms', $this->priorityOrder(), true)
+        // Skipped when the caller restricted the channels on purpose.
+        if (empty($payload['channels'])
+            && !in_array('sms', $this->priorityOrder(), true)
             && isset($this->channels['sms'])
             && $this->channels['sms']->canReach($patient)) {
             return $this->channels['sms']->send($patient, $payload);
@@ -128,10 +130,18 @@ class MessagingDispatcher
 
     /**
      * Configured priority order (`spar.channels`), filtered to known channels.
+     * A caller may restrict it to specific channels (e.g. ['sms'] for the
+     * onboarding invite); the restriction can only narrow, never add channels.
+     *
+     * @param  array<int, string>|null  $only
      */
-    private function priorityOrder(): array
+    private function priorityOrder(?array $only = null): array
     {
         $configured = (array) config('spar.channels', ['inapp', 'email', 'sms']);
+
+        if (!empty($only)) {
+            $configured = array_values(array_intersect($only, array_keys($this->channels)));
+        }
 
         return array_values(array_filter(
             $configured,

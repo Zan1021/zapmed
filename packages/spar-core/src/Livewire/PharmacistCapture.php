@@ -9,6 +9,8 @@ use Zapmed\SparCore\Services\MessagingDispatcher;
 use Illuminate\Support\Facades\URL;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Illuminate\Database\Eloquent\Builder;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Pharmacist capture interface — Mode B onboarding (spec FR-6.3).
@@ -36,6 +38,9 @@ class PharmacistCapture extends Component
     public string $search = '';
     public string $flash = '';
 
+    /** 'all' | 'named' (we have a name, need a number) | 'unlisted' (not on SPAR's member list). */
+    public string $tab = 'all';
+
     protected function rules(): array
     {
         return [
@@ -49,6 +54,90 @@ class PharmacistCapture extends Component
     public function updatedSearch(): void
     {
         $this->resetPage();
+    }
+
+    public function setTab(string $tab): void
+    {
+        $this->tab = in_array($tab, ['all', 'named', 'unlisted'], true) ? $tab : 'all';
+        $this->resetPage();
+    }
+
+    /**
+     * Patients still needing contact details at this store. Medicine and last
+     * collection are loaded so staff can see who matters most.
+     */
+    private function awaitingQuery(string $tab): Builder
+    {
+        $query = SparPatient::forPharmacy($this->pharmacyId())
+            ->where('onboarding_status', 'awaiting_contact')
+            ->with(['journeys' => fn ($j) => $j->select('id', 'spar_patient_id', 'status', 'medications')])
+            ->withMax('dispenseRecords', 'completed_at');
+
+        // "Unlisted" = never on SPAR's member list, so there is no name at all.
+        $unnamed = fn (Builder $q) => $q->whereNull('first_name')->orWhere('first_name', '');
+
+        if ($tab === 'unlisted') {
+            $query->where($unnamed);
+        } elseif ($tab === 'named') {
+            $query->whereNot($unnamed);
+        }
+
+        return $query;
+    }
+
+    /**
+     * Medicine names for a patient, running scripts first. Returns every
+     * distinct name; the view trims for display.
+     *
+     * @return array<int, string>
+     */
+    public function medicineNames(SparPatient $patient): array
+    {
+        $journeys = $patient->journeys;
+        $live = $journeys->whereIn('status', ['active', 'renewal_due']);
+        $pool = $live->isNotEmpty() ? $live : $journeys;
+
+        return $pool
+            ->flatMap(fn ($j) => collect($j->medications ?? [])->pluck('name'))
+            ->map(fn ($n) => trim((string) $n))
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Download the current tab as a CSV so SPAR Wapadrand can work through it.
+     * Deliberately holds no names or contact details: profile code, medicine
+     * and last collection only.
+     */
+    public function exportCsv(): StreamedResponse
+    {
+        $patients = $this->awaitingQuery($this->tab)->orderBy('profile_code_hash')->get();
+
+        return response()->streamDownload(function () use ($patients) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['Profile code', 'Dependant code', 'On member list', 'Medicine', 'Last collected']);
+            foreach ($patients as $p) {
+                $last = $p->dispense_records_max_completed_at;
+                fputcsv($out, [
+                    $this->csvSafe($p->profile_code),
+                    $this->csvSafe($p->dependent_code),
+                    trim((string) $p->first_name) !== '' ? 'Yes' : 'No',
+                    $this->csvSafe(implode('; ', $this->medicineNames($p))),
+                    $last ? substr((string) $last, 0, 10) : '',
+                ]);
+            }
+            fclose($out);
+        }, 'patients-needing-contact-' . now()->format('Y-m-d') . '.csv', ['Content-Type' => 'text/csv']);
+    }
+
+    /** Stop spreadsheet formulas in imported text (=, +, -, @) from running when opened. */
+    private function csvSafe(?string $value): string
+    {
+        $value = (string) $value;
+
+        return $value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true) ? "'" . $value : $value;
     }
 
     private function pharmacyId(): int
@@ -144,6 +233,8 @@ class PharmacistCapture extends Component
             'body' => "Hi {$patient->first_name}, tap the link to view and manage your chronic medication with "
                 . config('spar.branding.name', 'SPAR Pharmacy') . '.',
             'link' => $link,
+            // Onboarding invites go by SMS only (WhatsApp/email come later).
+            'channels' => ['sms'],
         ]);
     }
 
@@ -156,12 +247,17 @@ class PharmacistCapture extends Component
 
     public function render()
     {
-        $patients = SparPatient::forPharmacy($this->pharmacyId())
-            ->where('onboarding_status', 'awaiting_contact')
+        $patients = $this->awaitingQuery($this->tab)
             ->orderByDesc('created_at')
             ->paginate(20);
 
-        return view('spar::livewire.pharmacist-capture', ['patients' => $patients])
+        $counts = [
+            'all' => $this->awaitingQuery('all')->count(),
+            'named' => $this->awaitingQuery('named')->count(),
+            'unlisted' => $this->awaitingQuery('unlisted')->count(),
+        ];
+
+        return view('spar::livewire.pharmacist-capture', ['patients' => $patients, 'counts' => $counts])
             ->layout(config('spar.layouts.staff', 'layouts.app'));
     }
 }
