@@ -188,7 +188,7 @@
                         <tr wire:key="fu-{{ $patient->id }}">
                             @if($this->canBulk() && ! $searching)
                                 <td class="px-3 py-3">
-                                    <input type="checkbox" value="{{ $patient->id }}" wire:model="selected" class="rounded border-gray-300 text-green-600" @disabled($selectAllInTab) />
+                                    <input type="checkbox" value="{{ $patient->id }}" wire:model.live="selected" class="rounded border-gray-300 text-green-600" @disabled($selectAllInTab) />
                                 </td>
                             @endif
                             <td class="px-4 py-3">

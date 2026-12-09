@@ -164,6 +164,9 @@ class SparFollowUpTest extends TestCase
         $this->assertSame(['100003'], $this->rows($c->set('search', '+27821234567')));    // phone, international
         $this->assertEqualsCanonicalizing(['100001', '100003', '100004'], $this->rows($c->set('search', 'Testerson')), 'surname, across every tab but not the other store');
         $this->assertSame([], $this->rows($c->set('search', 'OTHER STORE MED')), 'other store stays hidden');
+        $this->assertSame(['100001'], $this->rows($c->set('search', 'Anna Testerson')), 'full name');
+        $this->assertSame(['100001'], $this->rows($c->set('search', 'testerson  ANNA')), 'any order, extra spaces');
+        $this->assertSame([], $this->rows($c->set('search', 'Anna Smith')), 'every word must match');
     }
 
     // ---- capture --------------------------------------------------------------
@@ -445,6 +448,25 @@ class SparFollowUpTest extends TestCase
     public function test_follow_up_page_needs_a_login(): void
     {
         $this->get(route('spar.followup'))->assertRedirect();
+    }
+
+    public function test_row_ticks_reach_the_server_straight_away_so_the_send_button_switches_on(): void
+    {
+        $this->people();
+        $this->actingAs($this->user('super_admin'));
+
+        // Without .live the tick stays in the browser and "Preview and send" stays greyed out.
+        Livewire::test(SparFollowUp::class)->assertSeeHtml('wire:model.live="selected"');
+    }
+
+    public function test_flyer_does_not_repeat_the_brand_when_the_store_name_already_has_it(): void
+    {
+        $this->store->update(['name' => 'SPAR Pharmacy - Wapadrand']);
+        $this->actingAs($this->user('pharmacy_staff', $this->store));
+
+        $html = $this->get(route('spar.flyer', ['pharmacy' => $this->store->id]))->getContent();
+        $this->assertSame(1, substr_count($html, 'SPAR Pharmacy - Wapadrand</div>'));
+        $this->assertStringNotContainsString('SPAR Pharmacy · SPAR Pharmacy', $html);
     }
 
     public function test_pages_render_for_staff_and_admin_with_the_menu_link(): void

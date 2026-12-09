@@ -205,9 +205,18 @@ class SparFollowUp extends Component
         $like = '%' . mb_strtolower($term) . '%';
 
         return $query->where(function (Builder $q) use ($term, $digits, $like) {
-            // Name and medicine: contains, any case.
-            $q->whereRaw('LOWER(COALESCE(first_name, \'\')) LIKE ?', [$like])
-              ->orWhereRaw('LOWER(COALESCE(last_name, \'\')) LIKE ?', [$like])
+            // Name: every word must match the first name or the surname, so
+            // "Bongi Naztest" finds Bongi Naztest. Any case.
+            $words = array_values(array_filter(preg_split('/\s+/', mb_strtolower($term)) ?: []));
+            $q->where(function (Builder $names) use ($words) {
+                foreach ($words as $word) {
+                    $w = '%' . $word . '%';
+                    $names->where(fn (Builder $n) => $n
+                        ->whereRaw('LOWER(COALESCE(first_name, \'\')) LIKE ?', [$w])
+                        ->orWhereRaw('LOWER(COALESCE(last_name, \'\')) LIKE ?', [$w]));
+                }
+            })
+              // Medicine: contains the whole search text.
               ->orWhereHas('journeys', fn ($j) => $j->whereRaw('LOWER(CAST(medications AS TEXT)) LIKE ?', [$like]));
 
             // Profile code: exact, through the blind index.

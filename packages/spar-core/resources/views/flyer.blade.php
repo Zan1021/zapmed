@@ -26,7 +26,7 @@
 <body>
     <div class="bar"><button onclick="window.print()">Print this flyer</button></div>
     <div class="sheet">
-        <div class="store">{{ $brand }} · {{ $pharmacy->name }}</div>
+        <div class="store">{{ \Illuminate\Support\Str::contains($pharmacy->name, $brand) ? $pharmacy->name : $brand . ' · ' . $pharmacy->name }}</div>
         <h1>Your medication,<br>on your phone</h1>
         <p class="lead">See your repeat medication, get a reminder before it is due, order ahead and chat to your pharmacy.</p>
 
