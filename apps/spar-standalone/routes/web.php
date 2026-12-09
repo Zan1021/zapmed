@@ -22,6 +22,10 @@ Route::get('/', function () {
         : redirect()->route('staff.login');
 })->name('home');
 
+// Public privacy policy for the SPAR tracker (its own policy, not ZapMed's).
+// Also the 'data deletion instructions' page Meta asks for (#delete).
+Route::view('privacy', 'privacy')->name('spar.privacy');
+
 // Staff authentication (pharmacy_users guard — no telehealth User).
 Route::middleware('guest')->group(function () {
     // Rate-limited to blunt brute-force / credential-stuffing (Phase 10.1).

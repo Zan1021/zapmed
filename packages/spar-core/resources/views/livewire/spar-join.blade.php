@@ -121,4 +121,7 @@
             <p class="text-sm text-gray-500 mt-2">The pharmacy has your details and will link you to your medication at your next visit. You do not need to do anything else.</p>
         </div>
     @endif
+    @if(Route::has('spar.privacy'))
+        <p class="text-center text-xs text-gray-400 mt-6"><a href="{{ route('spar.privacy') }}" target="_blank" class="underline">Privacy policy</a></p>
+    @endif
 </div>

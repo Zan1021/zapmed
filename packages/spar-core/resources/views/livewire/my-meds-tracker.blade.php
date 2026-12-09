@@ -56,7 +56,7 @@
                     <li>We may send you medication collection and renewal reminders.</li>
                     <li>You can withdraw consent at any time, which stops all reminders.</li>
                 </ul>
-                <p class="mt-2 text-gray-400">Consent version {{ config('spar.consent_version', '1.0') }}</p>
+                <p class="mt-2 text-gray-400">Consent version {{ config('spar.consent_version', '1.0') }}@if(Route::has('spar.privacy')) · <a href="{{ route('spar.privacy') }}" target="_blank" class="underline">Privacy policy</a>@endif</p>
             </div>
 
             @if($error) <p class="text-sm text-red-600 mb-2">{{ $error }}</p> @endif

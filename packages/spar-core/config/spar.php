@@ -362,6 +362,13 @@ return [
 
     'consent_version' => env('SPAR_CONSENT_VERSION', '1.0'),
 
+    // Public privacy policy page (standalone route 'spar.privacy').
+    'privacy' => [
+        'contact_email' => env('SPAR_PRIVACY_EMAIL', 'privacy@zapmed.co.za'),
+        'operator' => env('SPAR_PRIVACY_OPERATOR', 'Contro SACO (Pty) Ltd t/a Zapmed'),
+        'updated' => env('SPAR_PRIVACY_UPDATED', '9 December 2026'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Health Coach (v1 — patient <-> pharmacy messenger + suggest-to-basket)
