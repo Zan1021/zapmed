@@ -86,7 +86,8 @@ class SparFollowUp extends Component
         $this->adminRoute = request()->routeIs('admin.*');
 
         // WhatsApp is the main channel (decision 9 Dec); text message is the backup.
-        if (app(SparOutreachService::class)->channels()['whatsapp'] ?? false) {
+        // Only once it really sends: in test mode ('log') nothing leaves the server.
+        if ((app(SparOutreachService::class)->channels()['whatsapp'] ?? false) && config('spar.whatsapp.driver') === 'cloud_api') {
             $this->channel = 'whatsapp';
             $this->fallbackToSms = true;
         }
@@ -719,6 +720,7 @@ class SparFollowUp extends Component
             'matchCandidates' => $this->matchingClaimId ? $this->matchCandidates() : collect(),
             'service' => app(SparOutreachService::class),
             'smsOff' => config('spar_sms.enabled') === false,
+            'whatsappTestMode' => (bool) config('spar.whatsapp.enabled') && config('spar.whatsapp.driver') !== 'cloud_api',
         ])->layout(config('spar.layouts.staff', 'layouts.app'));
     }
 }

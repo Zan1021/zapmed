@@ -345,8 +345,12 @@ class SparWhatsAppFirstTest extends TestCase
         $this->actingAs($this->admin());
         Livewire::test(SparFollowUp::class)->assertSet('channel', 'sms')->assertSet('fallbackToSms', false);
 
-        config(['spar.whatsapp.enabled' => true, 'spar.whatsapp.templates.onboarding_consent' => 'onboarding_consent']);
-        Livewire::test(SparFollowUp::class)->assertSet('channel', 'whatsapp')->assertSet('fallbackToSms', true);
+        // Test mode: offered, but not the default, and the page says so.
+        config(['spar.whatsapp.enabled' => true, 'spar.whatsapp.driver' => 'log', 'spar.whatsapp.templates.onboarding_consent' => 'onboarding_consent']);
+        Livewire::test(SparFollowUp::class)->assertSet('channel', 'sms')->assertSee('WhatsApp is in test mode');
+
+        config(['spar.whatsapp.driver' => 'cloud_api']);
+        Livewire::test(SparFollowUp::class)->assertSet('channel', 'whatsapp')->assertSet('fallbackToSms', true)->assertDontSee('WhatsApp is in test mode');
     }
 
     public function test_follow_up_shows_the_whatsapp_delivery_result(): void

@@ -51,6 +51,12 @@
         </div>
     @endif
 
+    @if($whatsappTestMode)
+        <div class="rounded-xl p-3 mb-4 border bg-amber-50 border-amber-200">
+            <p class="text-sm text-amber-800">WhatsApp is in test mode on this system. WhatsApp messages are recorded, but nothing reaches the member.</p>
+        </div>
+    @endif
+
     {{-- Progress --}}
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 mb-4">
         <div class="flex items-center justify-between text-sm mb-2">
