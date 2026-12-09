@@ -84,7 +84,7 @@
                 @php
                     $sparCaptureStoreId = app(\Zapmed\SparCore\Contracts\SparIdentityProvider::class)->currentPharmacyId();
                     $sparNeedContact = $sparCaptureStoreId !== null
-                        ? (int) \Zapmed\SparCore\Models\SparPatient::forPharmacy($sparCaptureStoreId)->awaitingContact()->count()
+                        ? (int) \Zapmed\SparCore\Models\SparPatient::forPharmacy($sparCaptureStoreId)->where('is_primary_member', true)->awaitingContact()->count()
                         : 0;
                 @endphp
                 @if($sparCaptureStoreId !== null)

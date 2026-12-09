@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\PharmacyUser;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 use Tests\TestCase;
 use Zapmed\SparCore\Livewire\PharmacistCapture;
@@ -36,14 +37,14 @@ class SparNeedsContactTest extends TestCase
         $this->other = SparPharmacy::create(['group_id' => $group->id, 'name' => 'Elsewhere', 'spar_store_id' => 'B', 'is_active' => true]);
     }
 
-    private function patient(SparPharmacy $pharmacy, string $profile, ?string $first, ?string $phone, array $meds, string $journeyStatus = 'active'): SparPatient
+    private function patient(SparPharmacy $pharmacy, string $profile, ?string $first, ?string $phone, array $meds, string $journeyStatus = 'active', bool $primary = true): SparPatient
     {
         $p = SparPatient::create([
             'spar_pharmacy_id' => $pharmacy->id,
-            'profile_code' => $profile, 'dependent_code' => '00',
+            'profile_code' => $profile, 'dependent_code' => $primary ? '00' : '01',
             'first_name' => $first, 'last_name' => $first ? 'Testerson' : null,
             'cellphone' => $phone,
-            'is_primary_member' => true, 'is_active' => true,
+            'is_primary_member' => $primary, 'is_active' => true,
             'onboarding_status' => $phone ? 'pending_consent' : 'awaiting_contact',
             'consent_status' => 'pending',
         ]);
@@ -185,5 +186,43 @@ class SparNeedsContactTest extends TestCase
             ->assertOk()
             ->assertSee(route('spar.capture'), false)
             ->assertSee('Contact details');
+    }
+
+    public function test_dependants_are_never_listed_captured_or_invited(): void
+    {
+        $this->patient($this->store, '400001', 'Anna', null, ['AMLOC 5MG TAB 30']);                          // main member
+        $kid = $this->patient($this->store, '400001', 'Little', null, ['KIDS MED'], 'active', false);          // her dependant
+        $this->patient($this->store, '400001', null, null, ['OTHER KIDS MED'], 'active', false);               // second dependant, no name
+        $this->actingAs($this->staff($this->store));
+
+        $c = Livewire::test(PharmacistCapture::class);
+
+        // Only the main member is on the list and in the counts.
+        $this->assertSame(['all' => 1, 'named' => 1, 'unlisted' => 0], $c->viewData('counts'));
+        $this->assertSame(['400001'], collect($c->viewData('patients')->items())->pluck('profile_code')->all());
+        $c->assertDontSee('KIDS MED')->assertSee('+2 dependants');
+
+        // Even a crafted request for the dependant is refused, and nothing is sent.
+        Http::fake();
+        try {
+            $c->call('edit', $kid->id);
+            $this->fail('A dependant must not be capturable.');
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            $this->assertTrue(true);
+        }
+        Http::assertNothingSent();
+    }
+
+    public function test_csv_leaves_dependants_out(): void
+    {
+        $this->patient($this->store, '400002', 'Bea', null, ['MAIN MED']);
+        $this->patient($this->store, '400002', 'Child', null, ['DEPENDANT MED'], 'active', false);
+        $this->actingAs($this->staff($this->store));
+
+        $c = Livewire::test(PharmacistCapture::class)->call('exportCsv');
+        $csv = base64_decode($c->effects['download']['content']);
+
+        $this->assertStringContainsString('MAIN MED', $csv);
+        $this->assertStringNotContainsString('DEPENDANT MED', $csv);
     }
 }

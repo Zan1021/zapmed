@@ -185,6 +185,28 @@ class SparSmsPilotSafetyTest extends TestCase
         Http::assertSentCount(1);
     }
 
+    public function test_capture_tells_staff_when_the_invite_was_blocked(): void
+    {
+        $stranger = $this->patient('300011', 'Sipho', null, false);
+        $me = $this->patient('300012', 'Zander', null, false);
+        $staff = PharmacyUser::create([
+            'name' => 'Nurse Joy', 'email' => 'joy2@t.test', 'password' => Hash::make('x'),
+            'role' => 'pharmacy_staff', 'spar_pharmacy_id' => $this->store->id, 'is_active' => true,
+        ]);
+        $this->actingAs($staff);
+
+        // A number that is not approved: saved, but staff must NOT be told it was sent.
+        Livewire::test(PharmacistCapture::class)
+            ->call('edit', $stranger->id)->set('cellphone', '0721112233')->set('consentConfirmed', true)->call('save')
+            ->assertSet('flash', fn ($flash) => str_contains($flash, 'NOT sent') && !str_contains($flash, 'tracker link sent to'));
+
+        // The approved number: told it was sent.
+        Livewire::test(PharmacistCapture::class)
+            ->call('edit', $me->id)->set('cellphone', self::PILOT)->set('consentConfirmed', true)->call('save')
+            ->assertSet('flash', fn ($flash) => str_contains($flash, 'tracker link sent to'));
+
+        Http::assertSentCount(1);
+    }
     public function test_capture_invites_send_one_sms_to_the_approved_patient_and_none_to_others(): void
     {
         config(['spar.channels' => ['inapp', 'whatsapp', 'email', 'sms']]);

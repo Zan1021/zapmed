@@ -54,9 +54,10 @@
                     @endphp
                     <tr wire:key="capture-{{ $patient->id }}">
                         <td class="px-4 py-3 font-medium text-gray-900">{{ $patient->profile_code }}
-                            @unless($patient->is_primary_member)
-                                <span class="text-xs text-gray-400">(dependant)</span>
-                            @endunless
+                            @php $depN = $dependantCounts[$patient->profile_code_hash] ?? 0; @endphp
+                            @if($depN > 0)
+                                <span class="text-xs text-gray-400">+{{ $depN }} {{ $depN === 1 ? 'dependant' : 'dependants' }}</span>
+                            @endif
                         </td>
                         <td class="px-4 py-3 text-gray-700">
                             @if($hasName)

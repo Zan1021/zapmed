@@ -69,6 +69,7 @@ class PharmacistCapture extends Component
     private function awaitingQuery(string $tab): Builder
     {
         $query = SparPatient::forPharmacy($this->pharmacyId())
+            ->where('is_primary_member', true)   // dependants are covered by the main member's link
             ->where('onboarding_status', 'awaiting_contact')
             ->with(['journeys' => fn ($j) => $j->select('id', 'spar_patient_id', 'status', 'medications')])
             ->withMax('dispenseRecords', 'completed_at');
@@ -214,8 +215,9 @@ class PharmacistCapture extends Component
 
         // Send the tracker link if the patient is now contactable + consented.
         if ($patient->isOnboarded()) {
-            $this->sendTrackerLink($patient);
-            $this->flash = "Saved and tracker link sent to {$patient->display_name}.";
+            $this->flash = $this->sendTrackerLink($patient)
+                ? "Saved and tracker link sent to {$patient->display_name}."
+                : "Saved. The link was NOT sent to {$patient->display_name} (SMS did not go out). Open their patient page to resend.";
         } else {
             $this->flash = "Saved. {$patient->display_name} is contactable; link will send once consent is granted.";
         }
@@ -223,12 +225,13 @@ class PharmacistCapture extends Component
         $this->cancel();
     }
 
-    private function sendTrackerLink(SparPatient $patient): void
+    /** @return bool Whether the invite was handed off by a push channel. */
+    private function sendTrackerLink(SparPatient $patient): bool
     {
         $ttl = (int) config('spar.link.ttl_minutes', 60 * 24 * 7);
         $link = URL::temporarySignedRoute('spar.track', now()->addMinutes($ttl), ['patient' => $patient->id]);
 
-        app(MessagingDispatcher::class)->send($patient, [
+        return app(MessagingDispatcher::class)->send($patient, [
             'subject' => config('spar.branding.name', 'SPAR Pharmacy') . ' — your medication tracker',
             'body' => "Hi {$patient->first_name}, tap the link to view and manage your chronic medication with "
                 . config('spar.branding.name', 'SPAR Pharmacy') . '.',
@@ -240,8 +243,11 @@ class PharmacistCapture extends Component
 
     private function scopedPatient(int $id): SparPatient
     {
+        // Main members only: a dependant's link would open the main member's
+        // page, so dependants are never captured or sent a link directly.
         return SparPatient::where('id', $id)
             ->where('spar_pharmacy_id', $this->pharmacyId())
+            ->where('is_primary_member', true)
             ->firstOrFail();
     }
 
@@ -257,7 +263,21 @@ class PharmacistCapture extends Component
             'unlisted' => $this->awaitingQuery('unlisted')->count(),
         ];
 
-        return view('spar::livewire.pharmacist-capture', ['patients' => $patients, 'counts' => $counts])
+        // How many dependants sit under each main member on this page.
+        $hashes = collect($patients->items())->pluck('profile_code_hash')->filter()->unique()->values();
+        $dependantCounts = $hashes->isEmpty() ? [] : SparPatient::forPharmacy($this->pharmacyId())
+            ->where('is_primary_member', false)
+            ->whereIn('profile_code_hash', $hashes)
+            ->get(['id', 'profile_code_hash'])
+            ->groupBy('profile_code_hash')
+            ->map->count()
+            ->all();
+
+        return view('spar::livewire.pharmacist-capture', [
+            'patients' => $patients,
+            'counts' => $counts,
+            'dependantCounts' => $dependantCounts,
+        ])
             ->layout(config('spar.layouts.staff', 'layouts.app'));
     }
 }
