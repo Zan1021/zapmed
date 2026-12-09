@@ -8,6 +8,8 @@ use Zapmed\SparCore\Models\SparDispenseRecord;
 use Zapmed\SparCore\Models\SparOrder;
 use Zapmed\SparCore\Models\SparPatient;
 use Zapmed\SparCore\Models\SparPrescriptionJourney;
+use Zapmed\SparCore\Services\SparOnboardingPath;
+use Zapmed\SparCore\Services\SparOutreachStatus;
 use Zapmed\SparCore\Services\SparPatientSession;
 use Zapmed\SparCore\Services\SparPatientView;
 use Zapmed\SparCore\Services\SparOrderService;
@@ -29,10 +31,15 @@ class MyMedsTracker extends Component
 {
     use LogsSparActivity;
 
-    public string $step = 'consent'; // otp | consent | dashboard
+    public string $step = 'consent'; // otp | consent | details | dashboard
     public string $otp = '';
     public string $error = '';
     public bool $consentAccepted = false;
+
+    // details form (needs_details path)
+    public string $detailFirstName = '';
+    public string $detailLastName = '';
+    public string $detailEmail = '';
 
     // delivery form (carried over from MyMedsDashboard)
     public bool $showDeliveryForm = false;
@@ -59,6 +66,11 @@ class MyMedsTracker extends Component
             abort(403, 'Invalid or expired tracker link.');
         }
 
+        // First open of the invite link: the follow-up list shows "opened".
+        if (SparPatient::hasOutreachColumns() && ($opened = $session->patient())) {
+            app(SparOutreachStatus::class)->markOpened($opened);
+        }
+
         if ($session->needsOtp()) {
             $this->step = 'otp';
             $this->dispatchOtp();
@@ -71,7 +83,89 @@ class MyMedsTracker extends Component
     private function resolveStepFromConsent(): void
     {
         $patient = $this->session()->patient();
-        $this->step = ($patient && $patient->hasConsented()) ? 'dashboard' : 'consent';
+
+        if (!$patient || !$patient->hasConsented()) {
+            $this->step = 'consent';
+            return;
+        }
+
+        // Consented members who are missing details are asked for them before the dashboard.
+        if (SparPatient::hasOutreachColumns() && app(SparOnboardingPath::class)->needsDetailsStep($patient)) {
+            $this->prefillDetails($patient);
+            $this->step = 'details';
+            return;
+        }
+
+        $this->step = 'dashboard';
+    }
+
+    // ---- Details form (needs_details path) ---------------------------------
+
+    private function prefillDetails(SparPatient $patient): void
+    {
+        $this->detailFirstName = (string) $patient->first_name;
+        $this->detailLastName = (string) $patient->last_name;
+        $this->detailEmail = (string) $patient->email;
+    }
+
+    /** Which fields the details form shows for this member. */
+    public function getDetailFieldsProperty(): array
+    {
+        $patient = $this->session()->patient();
+
+        return $patient ? app(SparOnboardingPath::class)->formFields($patient) : [];
+    }
+
+    /** True when this member is on the "needs details" path (changes the wording). */
+    public function getNeedsDetailsPathProperty(): bool
+    {
+        $patient = $this->session()->patient();
+
+        return $patient && app(SparOnboardingPath::class)->for($patient) === SparOnboardingPath::NEEDS_DETAILS;
+    }
+
+    public function saveDetails(): void
+    {
+        $patient = $this->session()->patient();
+        if (!$patient || !$patient->hasConsented()) {
+            abort(403);
+        }
+
+        $path = app(SparOnboardingPath::class);
+        $fields = $path->formFields($patient);
+        $required = $path->missing($patient);
+
+        // Only the fields the form showed are validated and written. The cell
+        // number and profile code can never be changed here.
+        $rules = [];
+        $map = ['first_name' => 'detailFirstName', 'last_name' => 'detailLastName', 'email' => 'detailEmail'];
+        foreach ($fields as $field) {
+            $isRequired = in_array($field, $required, true);
+            $rules[$map[$field]] = $field === 'email'
+                ? [$isRequired ? 'required' : 'nullable', 'email', 'max:150']
+                : [$isRequired ? 'required' : 'nullable', 'string', 'max:100'];
+        }
+        $this->validate($rules);
+
+        $update = [];
+        foreach ($fields as $field) {
+            $value = trim((string) $this->{$map[$field]});
+            if ($value !== '') {
+                $update[$field] = $value;
+            }
+        }
+
+        $patient->update($update + ['details_completed_at' => now()]);
+        $patient->refreshOnboardingStatus();
+
+        app(SparOutreachStatus::class)->record($patient, 'details_saved', ['channel' => 'web']);
+        $this->logSparActivity('details_saved', 'Patient confirmed their details', [
+            'spar_patient_id' => $patient->id,
+            'fields' => $fields,
+        ]);
+
+        $this->error = '';
+        $this->step = 'dashboard';
     }
 
     // ---- OTP re-verify -----------------------------------------------------
@@ -159,8 +253,12 @@ class MyMedsTracker extends Component
             'channel' => 'web',
         ]);
 
+        if (SparPatient::hasOutreachColumns()) {
+            app(SparOutreachStatus::class)->record($patient, 'consented', ['channel' => 'web']);
+        }
+
         $this->error = '';
-        $this->step = 'dashboard';
+        $this->resolveStepFromConsent();
     }
 
     public function declineConsent(): void

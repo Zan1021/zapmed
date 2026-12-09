@@ -43,7 +43,7 @@ class SparBannerSliderTest extends TestCase
     {
         return SparPatient::create([
             'spar_pharmacy_id' => $this->pharmA->id, 'profile_code' => '990001', 'dependent_code' => '00',
-            'first_name' => 'Priya', 'is_primary_member' => true, 'is_active' => true,
+            'first_name' => 'Priya', 'last_name' => 'Patel', 'is_primary_member' => true, 'is_active' => true,
             'consent_status' => 'opted_in', 'consent_given_at' => now(),
         ]);
     }

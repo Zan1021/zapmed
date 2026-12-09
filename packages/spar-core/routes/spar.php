@@ -9,6 +9,10 @@ use Zapmed\SparCore\Livewire\StaffCoachInbox;
 use Zapmed\SparCore\Livewire\PharmacyDashboard;
 use Zapmed\SparCore\Livewire\PatientList;
 use Zapmed\SparCore\Livewire\PharmacistCapture;
+use Zapmed\SparCore\Http\SparFlyerController;
+use Zapmed\SparCore\Livewire\SparCounterClaim;
+use Zapmed\SparCore\Livewire\SparFollowUp;
+use Zapmed\SparCore\Livewire\SparJoin;
 use Zapmed\SparCore\Livewire\Admin\SparDashboard;
 use Zapmed\SparCore\Livewire\Admin\SparGroups;
 use Zapmed\SparCore\Livewire\Admin\SparStats;
@@ -62,6 +66,13 @@ Route::middleware($publicMiddleware)->group(function () {
         return redirect()->route('my-meds.track');
     })->middleware(['signed', 'throttle:30,1'])->name('spar.track');
 
+    // Counter flyer (per store, signed, never expires). Phone + code, then either the
+    // member's own tracker or a request for staff to match. Throttled: it sends SMS.
+    Route::get('join/{pharmacy}', SparJoin::class)->middleware(['signed', 'throttle:30,1'])->name('spar.join');
+
+    // Staff-shown counter QR for ONE identified member (signed, short lived, single use).
+    Route::get('claim/{patient}', SparCounterClaim::class)->middleware(['signed', 'throttle:30,1'])->name('spar.claim');
+
     // The tracker itself (reads the session established above).
     Route::get('my-meds', MyMedsTracker::class)->name('my-meds.track');
 
@@ -104,6 +115,8 @@ Route::middleware($staffMiddleware)->prefix('spar')->group(function () {
     Route::get('/health-coach', StaffCoachInbox::class)->name('spar.coach.inbox');
     Route::get('/patients/{patient}', \Zapmed\SparCore\Livewire\PatientDetail::class)->name('spar.patients.show');
     Route::get('/capture', PharmacistCapture::class)->name('spar.capture');
+    Route::get('/followup', SparFollowUp::class)->name('spar.followup');
+    Route::get('/flyer/{pharmacy}', SparFlyerController::class)->name('spar.flyer');
 });
 
 // ---- Admin area -----------------------------------------------------------
@@ -124,4 +137,6 @@ Route::middleware($adminMiddleware)->prefix('admin/spar')->group(function () {
     Route::get('/broadcast', SparBroadcast::class)->name('admin.spar.broadcast');
     Route::get('/win-back', SparWinBack::class)->name('admin.spar.winback');
     Route::get('/consent', SparConsents::class)->name('admin.spar.consent');
+    Route::get('/followup', SparFollowUp::class)->name('admin.spar.followup');
+    Route::get('/flyer/{pharmacy}', SparFlyerController::class)->name('admin.spar.flyer');
 });

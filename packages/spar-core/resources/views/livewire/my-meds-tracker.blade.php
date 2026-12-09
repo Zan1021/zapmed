@@ -32,9 +32,15 @@
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mt-6">
             <h2 class="text-xl font-bold text-gray-900 mb-1">Your consent</h2>
             <p class="text-sm text-gray-500 mb-4">
-                Before we show your medication details, we need your permission to process your
-                health information and send you medication reminders.
+                {{ $this->needsDetailsPath
+                    ? config('spar.onboarding.copy.consent_needs_details')
+                    : config('spar.onboarding.copy.consent_complete') }}
             </p>
+
+            <div class="bg-green-50 border border-green-100 rounded-xl p-3 mb-4">
+                <p class="text-sm font-semibold text-green-900">{{ config('spar.onboarding.copy.explain_title') }}</p>
+                <p class="text-xs text-green-800 mt-1">{{ config('spar.onboarding.copy.explain') }}</p>
+            </div>
 
             @if(session('declined'))
                 <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4 text-sm text-amber-800">
@@ -70,6 +76,45 @@
                     class="w-full text-gray-500 text-sm py-2">
                 No thanks
             </button>
+        </div>
+
+    {{-- ============================ DETAILS (needs_details path) ============================ --}}
+    @elseif($step === 'details')
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mt-6">
+            <h2 class="text-xl font-bold text-gray-900 mb-1">{{ config('spar.onboarding.copy.details_title') }}</h2>
+            <p class="text-sm text-gray-500 mb-4">{{ config('spar.onboarding.copy.details_intro') }}</p>
+
+            <form wire:submit="saveDetails" class="space-y-3">
+                @if(in_array('first_name', $this->detailFields, true))
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">First name</label>
+                        <input type="text" wire:model="detailFirstName" autocomplete="given-name"
+                               class="w-full px-4 py-3 border border-gray-200 rounded-xl" />
+                        @error('detailFirstName') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
+                @endif
+                @if(in_array('last_name', $this->detailFields, true))
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Surname</label>
+                        <input type="text" wire:model="detailLastName" autocomplete="family-name"
+                               class="w-full px-4 py-3 border border-gray-200 rounded-xl" />
+                        @error('detailLastName') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
+                @endif
+                @if(in_array('email', $this->detailFields, true))
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Email <span class="text-gray-400 font-normal">(optional)</span></label>
+                        <input type="email" wire:model="detailEmail" autocomplete="email" inputmode="email"
+                               class="w-full px-4 py-3 border border-gray-200 rounded-xl" />
+                        @error('detailEmail') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
+                @endif
+
+                <button type="submit"
+                        class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold rounded-xl py-3 mt-2">
+                    Save and continue
+                </button>
+            </form>
         </div>
 
     {{-- ============================ DASHBOARD ============================ --}}

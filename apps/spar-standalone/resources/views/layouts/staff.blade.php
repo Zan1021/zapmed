@@ -83,19 +83,23 @@
                 {{-- Patients we cannot message yet (no phone number). Store staff only: capture is store-scoped. --}}
                 @php
                     $sparCaptureStoreId = app(\Zapmed\SparCore\Contracts\SparIdentityProvider::class)->currentPharmacyId();
-                    $sparNeedContact = $sparCaptureStoreId !== null
-                        ? (int) \Zapmed\SparCore\Models\SparPatient::forPharmacy($sparCaptureStoreId)->where('is_primary_member', true)->awaitingContact()->count()
-                        : 0;
+                    // Members still to be set up: no number yet, or not contacted yet (main members only).
+                    $sparNeedContact = (int) \Zapmed\SparCore\Models\SparPatient::query()
+                        ->visibleToCurrentActor()
+                        ->where('is_primary_member', true)
+                        ->whereIn('outreach_status', ['no_number', 'not_contacted'])
+                        ->whereHas('journeys', fn ($j) => $j->whereIn('status', ['active', 'renewal_due']))
+                        ->count();
                 @endphp
-                @if($sparCaptureStoreId !== null)
-                    <a href="{{ route('spar.capture') }}" class="{{ $navLink }}">
+                @auth
+                    <a href="{{ $sparCaptureStoreId !== null ? route('spar.followup') : route('admin.spar.followup') }}" class="{{ $navLink }}">
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.95.68l1.5 4.5a1 1 0 01-.5 1.2l-2.26 1.13a11 11 0 005.52 5.52l1.13-2.26a1 1 0 011.2-.5l4.5 1.5a1 1 0 01.68.95V19a2 2 0 01-2 2h-1C9.72 21 3 14.28 3 6V5z"/></svg>
-                        <span>Contact details</span>
+                        <span>Onboarding follow-up</span>
                         @if($sparNeedContact > 0)
                             <span class="ml-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 leading-none rounded-full bg-amber-500 text-white text-[10px] font-bold">{{ $sparNeedContact }}</span>
                         @endif
                     </a>
-                @endif
+                @endauth
                 {{-- Health Coach inbox — pharmacy-scoped staff only (the counter staff who
                      reply to patients). Group/super admins use the per-patient panel. --}}
                 @php

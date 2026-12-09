@@ -395,6 +395,10 @@
                 <svg class="w-4 h-4 mr-2.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 Broadcast
             </a>
+            <a href="{{ route('admin.spar.followup') }}" class="flex items-center px-3 py-2 text-sm rounded-lg transition-colors {{ request()->routeIs('admin.spar.followup') ? 'text-teal-200 bg-sidebar-active' : 'text-slate-400 hover:text-white hover:bg-sidebar-hover' }}">
+                <svg class="w-4 h-4 mr-2.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                Onboarding follow-up
+            </a>
             <a href="{{ route('admin.spar.consent') }}" class="flex items-center px-3 py-2 text-sm rounded-lg transition-colors {{ request()->routeIs('admin.spar.consent') ? 'text-teal-200 bg-sidebar-active' : 'text-slate-400 hover:text-white hover:bg-sidebar-hover' }}">
                 <svg class="w-4 h-4 mr-2.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 Consent

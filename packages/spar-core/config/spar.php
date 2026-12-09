@@ -209,10 +209,28 @@ return [
         // Author the bodies for Meta submission (see docs/whatsapp-templates.md).
         'templates' => [
             'onboarding_consent' => env('SPAR_WA_TPL_ONBOARDING'),
+            'onboarding_details' => env('SPAR_WA_TPL_ONBOARDING_DETAILS'),
+            'onboarding_reminder' => env('SPAR_WA_TPL_ONBOARDING_REMINDER'),
             'monthly_collection' => env('SPAR_WA_TPL_MONTHLY'),
             'renewal_due' => env('SPAR_WA_TPL_RENEWAL'),
             'missed_renewal' => env('SPAR_WA_TPL_MISSED'),
+            'order_ready_collect' => env('SPAR_WA_TPL_ORDER_READY'),
+            'order_on_the_way' => env('SPAR_WA_TPL_ORDER_ON_THE_WAY'),
+            'new_message_from_pharmacy' => env('SPAR_WA_TPL_NEW_MESSAGE'),
+            'staff_reminder' => env('SPAR_WA_TPL_STAFF_REMINDER'),
+            'win_back' => env('SPAR_WA_TPL_WIN_BACK'),
+            'broadcast_announcement' => env('SPAR_WA_TPL_BROADCAST'),
+            'otp_code' => env('SPAR_WA_TPL_OTP'),
         ],
+
+        // Pilot lock for WhatsApp, same idea as the SMS approved list: comma
+        // separated cell numbers that may receive a real WhatsApp message from
+        // the follow-up sender. Empty = nobody. Only used while the driver is
+        // 'cloud_api'; the 'log' driver never leaves the server.
+        'allowlist' => array_values(array_filter(array_map(
+            'trim',
+            explode(',', (string) env('SPAR_WHATSAPP_ALLOWLIST', ''))
+        ))),
     ],
 
     /*
@@ -230,6 +248,46 @@ return [
         'ttl_minutes' => (int) env('SPAR_LINK_TTL_MINUTES', 60 * 24 * 7), // 7 days
         'require_otp_reverify' => env('SPAR_LINK_REQUIRE_OTP', true),
         'otp_ttl_minutes' => (int) env('SPAR_OTP_TTL_MINUTES', 10),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Onboarding follow-up (spec: .kiro/specs/spar-onboarding-followup)
+    |--------------------------------------------------------------------------
+    |
+    | required: a member missing any of these is on the "needs_details" path and
+    |           sees the details form after consent.
+    | optional: asked on the same form when blank (never blocks).
+    | copy:     wording shown on the consent screen and used in invites. Kept in
+    |           config so SPAR can edit it without a code change. No health
+    |           details may appear in any invite text.
+    |
+    */
+
+    'onboarding' => [
+        'required' => ['first_name', 'last_name', 'cellphone'],
+        'optional' => ['email'],
+
+        // Invites: at most `max_messages` per member, `cooldown_days` apart.
+        'max_messages' => (int) env('SPAR_OUTREACH_MAX_MESSAGES', 3),
+        'cooldown_days' => (int) env('SPAR_OUTREACH_COOLDOWN_DAYS', 3),
+        // Bulk sends: most members one batch may contain.
+        'bulk_cap' => (int) env('SPAR_OUTREACH_BULK_CAP', 25),
+
+        // Counter QR (shown by staff for one identified member).
+        'counter_qr_ttl_minutes' => (int) env('SPAR_COUNTER_QR_TTL_MINUTES', 15),
+
+        'copy' => [
+            'explain_title' => 'Your medication tracker',
+            'explain' => 'See your repeat medication, get a reminder before it is due, order ahead and chat to your pharmacy. No password needed.',
+            'consent_complete' => 'Before we show your medication details, we need your permission to process your health information and send you medication reminders.',
+            'consent_needs_details' => 'We are setting up your medication tracker. First we need your permission to process your health information and send you medication reminders. Then we will ask you to confirm a few details.',
+            'details_title' => 'Confirm your details',
+            'details_intro' => 'Please check these details so your pharmacy can reach you.',
+            'invite_sms' => 'Hi {first_name}, this is {pharmacy}. Tap the link to view and manage your chronic medication online.',
+            'invite_details_sms' => 'Hi {first_name}, this is {pharmacy}. Tap the link to set up your medication tracker and confirm your details.',
+            'reminder_sms' => 'Hi {first_name}, a reminder from {pharmacy}: your medication tracker is ready. Tap the link to finish setting up.',
+        ],
     ],
 
     /*

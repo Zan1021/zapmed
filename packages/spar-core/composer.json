@@ -1,6 +1,6 @@
 {
     "name": "zapmed/spar-core",
-    "description": "SPAR chronic-medication domain — models, services, Livewire, consent, onboarding. Runs inside ZapMed (integrated) and the standalone SPAR app.",
+    "description": "SPAR chronic-medication domain â€” models, services, Livewire, consent, onboarding. Runs inside ZapMed (integrated) and the standalone SPAR app.",
     "type": "library",
     "license": "proprietary",
     "require": {
@@ -8,6 +8,7 @@
         "illuminate/contracts": "^11.0|^12.0",
         "illuminate/support": "^11.0|^12.0",
         "livewire/livewire": "^3.6",
+        "bacon/bacon-qr-code": "^3.0",
         "phpoffice/phpspreadsheet": "^2.3 || ^3.0 || ^4.0",
         "zapmed/platform-support": "@dev"
     },

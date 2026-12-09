@@ -164,6 +164,8 @@ class SparReminderService
             'subject' => "{$pharmacyName} — medication due",
             'body' => $message,
             'link' => $this->trackerLink($patient),
+            'template' => 'monthly_collection',
+            'vars' => [SparTemplateVars::first($patient), $pharmacyName, $dispense->due_date->format('d F Y')],
         ]);
 
         if ($sent) {
@@ -205,6 +207,8 @@ class SparReminderService
             'subject' => 'Your prescription is due for renewal',
             'body' => $message,
             'link' => $this->trackerLink($patient),
+            'template' => 'renewal_due',
+            'vars' => [SparTemplateVars::first($patient), SparTemplateVars::pharmacy($patient)],
         ]);
     }
 

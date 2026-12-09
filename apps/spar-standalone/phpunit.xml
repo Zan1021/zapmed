@@ -24,5 +24,13 @@
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="SPAR_HOST_MODE" value="standalone"/>
+        <!-- Never let a test reach a real provider, whatever the developer's .env says. -->
+        <env name="SPAR_WHATSAPP_ENABLED" value="false"/>
+        <env name="SPAR_WHATSAPP_DRIVER" value="log"/>
+        <env name="SPAR_WHATSAPP_TOKEN" value=""/>
+        <env name="SPAR_WHATSAPP_PHONE_NUMBER_ID" value=""/>
+        <env name="SPAR_SMS_ENABLED" value="false"/>
+        <env name="SPAR_SMS_TOKEN_ID" value=""/>
+        <env name="SPAR_SMS_TOKEN_SECRET" value=""/>
     </php>
 </phpunit>

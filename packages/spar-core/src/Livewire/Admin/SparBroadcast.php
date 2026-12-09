@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Log;
 use Livewire\Component;
 use Zapmed\SparCore\Models\SparPatient;
 use Zapmed\SparCore\Services\MessagingDispatcher;
+use Zapmed\SparCore\Services\SparTemplateVars;
 
 /**
  * SPAR Close-the-Loop Wave C4 (FR-C4) — Pharmacy internal broadcast.
@@ -56,6 +57,9 @@ class SparBroadcast extends Component
                 'subject' => $this->subject,
                 'body' => $this->body,
                 'link' => null,
+                'template' => 'broadcast_announcement',
+                'vars' => [SparTemplateVars::first($patient), SparTemplateVars::pharmacy($patient), $this->body],
+                'button_link' => SparTemplateVars::trackerLink($patient),
             ])) {
                 $sent++;
             }

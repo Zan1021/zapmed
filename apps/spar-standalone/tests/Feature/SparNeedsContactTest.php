@@ -184,8 +184,8 @@ class SparNeedsContactTest extends TestCase
 
         $this->get(route('spar.dashboard'))
             ->assertOk()
-            ->assertSee(route('spar.capture'), false)
-            ->assertSee('Contact details');
+            ->assertSee(route('spar.followup'), false)
+            ->assertSee('Onboarding follow-up');
     }
 
     public function test_dependants_are_never_listed_captured_or_invited(): void

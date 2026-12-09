@@ -14,6 +14,9 @@ use Zapmed\SparCore\Livewire\PatientCoachMessages;
 use Zapmed\SparCore\Livewire\StaffCoachMessages;
 use Zapmed\SparCore\Livewire\StaffCoachInbox;
 use Zapmed\SparCore\Livewire\PharmacistCapture;
+use Zapmed\SparCore\Livewire\SparCounterClaim;
+use Zapmed\SparCore\Livewire\SparFollowUp;
+use Zapmed\SparCore\Livewire\SparJoin;
 use Zapmed\SparCore\Livewire\PharmacyDashboard;
 use Zapmed\SparCore\Livewire\Admin\SparBanners;
 use Zapmed\SparCore\Livewire\Admin\SparConsents;
@@ -49,6 +52,10 @@ class SparCoreServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        if ($this->app->runningInConsole()) {
+            $this->commands([\Zapmed\SparCore\Console\SparBackfillOutreach::class]);
+        }
+
         // Migrations (moved in during 3.4).
         $migrations = __DIR__ . '/../database/migrations';
         if (is_dir($migrations)) {
@@ -99,6 +106,9 @@ class SparCoreServiceProvider extends ServiceProvider
             'spar.staff-coach-messages'   => StaffCoachMessages::class,
             'spar.staff-coach-inbox'      => StaffCoachInbox::class,
             'spar.pharmacist-capture' => PharmacistCapture::class,
+            'spar.join' => SparJoin::class,
+            'spar.follow-up' => SparFollowUp::class,
+            'spar.counter-claim' => SparCounterClaim::class,
             'spar.pharmacy-dashboard' => PharmacyDashboard::class,
             'spar.admin.banners'      => SparBanners::class,
             'spar.admin.consents'     => SparConsents::class,

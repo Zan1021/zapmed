@@ -102,6 +102,13 @@ class SparWinBackService
                 ? $incentive
                 : "We'd love to keep helping with your medication. Here's a little something to welcome you back — pop into your SPAR pharmacy.",
             'link' => null,
+            'template' => 'win_back',
+            'vars' => [
+                SparTemplateVars::first($patient),
+                SparTemplateVars::pharmacy($patient),
+                trim($incentive) !== '' ? trim($incentive) : 'Pop in or tap below and we will help you get started again.',
+            ],
+            'button_link' => SparTemplateVars::trackerLink($patient),
         ]);
     }
 }

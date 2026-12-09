@@ -136,16 +136,21 @@ class WhatsAppChannel implements MessagingChannel
         if (!empty($vars)) {
             $components[] = [
                 'type' => 'body',
-                'parameters' => array_map(fn ($v) => ['type' => 'text', 'text' => (string) $v], $vars),
+                // Meta rejects variables with line breaks, tabs or long runs of spaces.
+                'parameters' => array_map(fn ($v) => ['type' => 'text', 'text' => $this->cleanVar($v)], $vars),
             ];
         }
 
-        if (!empty($payload['link'])) {
+        // The template button needs the member's link even where the SMS text must
+        // not carry one (BulkSMS refuses links on new accounts), so a send site can
+        // pass utton_link separately from link.
+        $buttonLink = $payload['button_link'] ?? $payload['link'] ?? null;
+        if (!empty($buttonLink)) {
             $components[] = [
                 'type' => 'button',
                 'sub_type' => 'url',
                 'index' => '0',
-                'parameters' => [['type' => 'text', 'text' => $this->buttonUrlParam($payload['link'])]],
+                'parameters' => [['type' => 'text', 'text' => $this->buttonUrlParam($buttonLink)]],
             ];
         }
 
@@ -293,6 +298,14 @@ class WhatsAppChannel implements MessagingChannel
      * broken link. We strip the scheme+host and any leading slash, keeping the
      * path + query (+ fragment). Non-URL / relative input is returned as-is.
      */
+    /** One line, single spaces, at most 1000 characters (Meta's limits for a template variable). */
+    private function cleanVar(mixed $value): string
+    {
+        $text = trim((string) preg_replace('/\s+/u', ' ', (string) $value));
+
+        return mb_substr($text !== '' ? $text : '-', 0, 1000);
+    }
+
     private function buttonUrlParam(string $link): string
     {
         $parts = parse_url($link);

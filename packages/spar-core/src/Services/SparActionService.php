@@ -58,6 +58,9 @@ class SparActionService
             'subject' => $payload['subject'] ?? 'A reminder from your SPAR pharmacy',
             'body' => $payload['body'],
             'link' => $payload['link'] ?? null,
+            'template' => 'staff_reminder',
+            'vars' => [SparTemplateVars::first($patient), SparTemplateVars::pharmacy($patient), $payload['body']],
+            'button_link' => $payload['link'] ?? SparTemplateVars::trackerLink($patient),
         ]);
 
         if (! $sent) {

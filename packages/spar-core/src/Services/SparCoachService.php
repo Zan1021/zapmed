@@ -296,6 +296,9 @@ class SparCoachService
             'subject' => 'New message from your SPAR pharmacy',
             'body' => 'You have a new message. Open your medication tracker to read and reply.',
             'link' => null,
+            'template' => 'new_message_from_pharmacy',
+            'vars' => [SparTemplateVars::first($patient), SparTemplateVars::pharmacy($patient)],
+            'button_link' => SparTemplateVars::trackerLink($patient),
         ]);
     }
 

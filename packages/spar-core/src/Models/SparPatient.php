@@ -51,6 +51,13 @@ class SparPatient extends Model
         'is_primary_member',
         'is_active',
         'metadata',
+        'outreach_status',
+        'outreach_attempts',
+        'outreach_last_at',
+        'outreach_opened_at',
+        'details_completed_at',
+        'do_not_contact',
+        'outreach_note',
     ];
 
     protected function casts(): array
@@ -62,6 +69,10 @@ class SparPatient extends Model
             'is_primary_member' => 'boolean',
             'is_active' => 'boolean',
             'needs_identity_review' => 'boolean',
+            'outreach_last_at' => 'datetime',
+            'outreach_opened_at' => 'datetime',
+            'details_completed_at' => 'datetime',
+            'do_not_contact' => 'boolean',
             'metadata' => 'array',
         ];
     }
@@ -73,6 +84,14 @@ class SparPatient extends Model
      */
     protected static function booted(): void
     {
+        // New members get their follow-up status straight away so the menu count and
+        // the follow-up list never have to guess.
+        static::created(function (self $patient) {
+            if (static::hasOutreachColumns() && $patient->outreach_status === null) {
+                app(\Zapmed\SparCore\Services\SparOutreachStatus::class)->refresh($patient);
+            }
+        });
+
         static::saving(function (self $patient) {
             if ($patient->isDirty('profile_code') || ($patient->profile_code && empty($patient->profile_code_hash))) {
                 $patient->profile_code_hash = static::blindIndex($patient->profile_code, 'profile');
@@ -330,7 +349,25 @@ class SparPatient extends Model
             $this->update(['onboarding_status' => $status]);
         }
 
+        // Keep the follow-up list status in step (only where the column exists).
+        if (static::hasOutreachColumns()) {
+            app(\Zapmed\SparCore\Services\SparOutreachStatus::class)->refresh($this);
+        }
+
         return $status;
+    }
+
+    private static ?bool $outreachColumns = null;
+
+    /** Hosts that have not run the follow-up migration yet keep working. */
+    public static function hasOutreachColumns(): bool
+    {
+        return static::$outreachColumns ??= \Illuminate\Support\Facades\Schema::hasColumn('spar_patients', 'outreach_status');
+    }
+
+    public static function forgetOutreachColumnCache(): void
+    {
+        static::$outreachColumns = null;
     }
 
     public function isOnboarded(): bool

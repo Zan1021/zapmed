@@ -173,6 +173,10 @@ class SparOrderService
             'subject' => 'Your SPAR order is ready',
             'body' => $body,
             'link' => null,
+            // WhatsApp template and its button. The SMS text stays link-free.
+            'template' => $order->isDelivery() ? 'order_on_the_way' : 'order_ready_collect',
+            'vars' => [SparTemplateVars::first($patient), $order->reference, $pharmacyName],
+            'button_link' => SparTemplateVars::trackerLink($patient),
         ]);
     }
 
