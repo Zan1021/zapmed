@@ -10,6 +10,7 @@ use Zapmed\SparCore\Livewire\PharmacyDashboard;
 use Zapmed\SparCore\Livewire\PatientList;
 use Zapmed\SparCore\Livewire\PharmacistCapture;
 use Zapmed\SparCore\Http\SparFlyerController;
+use Zapmed\SparCore\Http\SparWhatsAppWebhookController;
 use Zapmed\SparCore\Livewire\SparCounterClaim;
 use Zapmed\SparCore\Livewire\SparFollowUp;
 use Zapmed\SparCore\Livewire\SparJoin;
@@ -49,6 +50,16 @@ use Zapmed\SparCore\Services\SparPatientSession;
 $staffMiddleware = config('spar.route_middleware.staff', ['web', 'auth']);
 $adminMiddleware = config('spar.route_middleware.admin', ['web', 'auth']);
 $publicMiddleware = config('spar.route_middleware.public', ['web']);
+
+// ---- WhatsApp webhook (Meta delivery reports + replies) -------------------
+// Deliberately OUTSIDE the 'web' group: Meta cannot send a CSRF token or a
+// session cookie. Protection is the verify token (GET) and Meta's signature
+// on every POST (see SparWhatsAppWebhookController).
+
+Route::get('webhooks/spar-whatsapp', [SparWhatsAppWebhookController::class, 'verify'])
+    ->middleware('throttle:60,1')->name('spar.whatsapp.webhook.verify');
+Route::post('webhooks/spar-whatsapp', [SparWhatsAppWebhookController::class, 'receive'])
+    ->middleware('throttle:600,1')->name('spar.whatsapp.webhook');
 
 // ---- Public patient surface (no User login, spec FR-9) --------------------
 

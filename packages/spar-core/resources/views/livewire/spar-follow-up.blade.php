@@ -218,6 +218,20 @@
                                 @if($patient->outreach_last_at)
                                     <div class="text-xs text-gray-400 mt-1">{{ $patient->outreach_last_at->format('j M') }}</div>
                                 @endif
+                                @php $d = $deliveries[$patient->id] ?? null; @endphp
+                                @if($d && $d['channel'] === 'whatsapp')
+                                    @php
+                                        [$dLabel, $dClass] = match ($d['status']) {
+                                            'read' => ['WhatsApp: read', 'text-green-700'],
+                                            'delivered' => ['WhatsApp: delivered', 'text-green-700'],
+                                            'failed' => ['WhatsApp: not delivered', 'text-red-600'],
+                                            default => ['WhatsApp: sent, waiting for delivery', 'text-gray-500'],
+                                        };
+                                    @endphp
+                                    <div class="text-xs mt-1 whitespace-nowrap {{ $dClass }}">{{ $dLabel }}</div>
+                                @elseif($d && $d['channel'] === 'sms')
+                                    <div class="text-xs mt-1 text-gray-500 whitespace-nowrap">By text message</div>
+                                @endif
                             </td>
                             <td class="px-4 py-3 text-gray-600">{{ (int) $patient->outreach_attempts }} of {{ $maxMessages }}</td>
                             <td class="px-4 py-3">

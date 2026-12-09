@@ -223,6 +223,12 @@ return [
             'otp_code' => env('SPAR_WA_TPL_OTP'),
         ],
 
+        // Delivery reports and replies from Meta (webhook). The verify token is a
+        // random string we choose and give Craig; the app secret comes from the
+        // Meta app settings. Without the app secret every webhook call is refused.
+        'webhook_verify_token' => env('SPAR_WHATSAPP_WEBHOOK_VERIFY_TOKEN'),
+        'app_secret' => env('SPAR_WHATSAPP_APP_SECRET'),
+
         // Pilot lock for WhatsApp, same idea as the SMS approved list: comma
         // separated cell numbers that may receive a real WhatsApp message from
         // the follow-up sender. Empty = nobody. Only used while the driver is

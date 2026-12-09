@@ -23,12 +23,15 @@ class SparOutreachEvent extends Model
         'actor_id',
         'result',
         'detail',
+        'provider_message_id',
+        'delivery_status',
+        'delivery_updated_at',
         'created_at',
     ];
 
     protected function casts(): array
     {
-        return ['created_at' => 'datetime'];
+        return ['created_at' => 'datetime', 'delivery_updated_at' => 'datetime'];
     }
 
     protected static function booted(): void

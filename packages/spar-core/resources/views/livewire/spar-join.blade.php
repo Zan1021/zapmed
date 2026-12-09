@@ -48,7 +48,7 @@
                 </button>
             </form>
         </div>
-        <p class="text-center text-xs text-gray-400 mt-6">We send a one-time code to this number to check it is yours. No password needed.</p>
+        <p class="text-center text-xs text-gray-400 mt-6">We send a one-time code to this number by WhatsApp (or text message) to check it is yours. No password needed.</p>
 
     {{-- ===== Step 2: one-time code ===== --}}
     @elseif($step === 'verify')
@@ -65,10 +65,16 @@
                     <span wire:loading wire:target="verifyOtp">Checking...</span>
                 </button>
             </form>
-            <div class="mt-4 pt-4 border-t border-gray-100 text-center">
-                <button wire:click="back" class="text-sm text-gray-500 hover:text-gray-700">Change number</button>
+            @if(session('resent'))
+                <p class="text-xs text-green-700 text-center mt-3">We sent a new code.</p>
+            @endif
+            <p class="text-xs text-gray-500 text-center mt-3">The code comes by WhatsApp. If you do not use WhatsApp, look in your text messages.</p>
+            <div class="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between">
+                <button type="button" wire:click="back" class="text-sm text-gray-500 hover:text-gray-700">Change number</button>
+                <button type="button" wire:click="resendOtp" wire:loading.attr="disabled" class="text-sm font-medium text-green-700 hover:text-green-800">Send the code again</button>
             </div>
         </div>
+        <p class="text-center text-xs text-gray-400 mt-4">No code after a few minutes? Ask us at the counter.</p>
 
     {{-- ===== Step 3 (flyer, number not on our list): name + consent ===== --}}
     @elseif($step === 'details')

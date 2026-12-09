@@ -12,6 +12,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use Zapmed\SparCore\Concerns\LogsSparActivity;
 use Zapmed\SparCore\Contracts\SparIdentityProvider;
 use Zapmed\SparCore\Models\SparClaimRequest;
+use Zapmed\SparCore\Models\SparOutreachEvent;
 use Zapmed\SparCore\Models\SparPatient;
 use Zapmed\SparCore\Models\SparPharmacy;
 use Zapmed\SparCore\Services\SparCounterQr;
@@ -83,6 +84,12 @@ class SparFollowUp extends Component
     public function mount(): void
     {
         $this->adminRoute = request()->routeIs('admin.*');
+
+        // WhatsApp is the main channel (decision 9 Dec); text message is the backup.
+        if (app(SparOutreachService::class)->channels()['whatsapp'] ?? false) {
+            $this->channel = 'whatsapp';
+            $this->fallbackToSms = true;
+        }
         $this->storeId = $this->isStoreScoped() ? $this->identity()->currentPharmacyId() : null;
 
         // Heal members that have no status yet, then open on the first tab with work in it.
@@ -682,6 +689,19 @@ class SparFollowUp extends Component
         $done = $counts['done'];
         $total = array_sum(array_diff_key($counts, ['requests' => 0]));
 
+        // Latest invite per member on this page, with WhatsApp's delivery report if any.
+        $deliveries = [];
+        if ($patients && count($patients->items()) > 0) {
+            $deliveries = SparOutreachEvent::query()
+                ->whereIn('spar_patient_id', collect($patients->items())->pluck('id'))
+                ->whereIn('event', ['invite_sent', 'reminder_sent'])
+                ->orderByDesc('id')
+                ->get(['spar_patient_id', 'channel', 'delivery_status'])
+                ->unique('spar_patient_id')
+                ->mapWithKeys(fn ($e) => [$e->spar_patient_id => ['channel' => $e->channel, 'status' => $e->delivery_status]])
+                ->all();
+        }
+
         $flyerStore = $this->allowedStoreId() ?? ($this->stores()->count() === 1 ? $this->stores()->first()->id : null);
 
         return view('spar::livewire.spar-follow-up', [
@@ -690,6 +710,7 @@ class SparFollowUp extends Component
             'counts' => $counts,
             'searching' => $searching,
             'dependantCounts' => $dependantCounts,
+            'deliveries' => $deliveries,
             'progress' => ['done' => $done, 'total' => $total],
             'channels' => app(SparOutreachService::class)->channels(),
             'maxMessages' => (int) config('spar.onboarding.max_messages', 3),

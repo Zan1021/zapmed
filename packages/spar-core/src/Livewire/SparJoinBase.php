@@ -144,6 +144,21 @@ abstract class SparJoinBase extends Component
         $this->onVerified($local);
     }
 
+    /** "Send it again" on the code screen. The same hourly limits apply. */
+    public function resendOtp(): void
+    {
+        if ($this->step !== 'verify' || trim($this->phone) === '') {
+            $this->step = 'phone';
+            return;
+        }
+
+        $this->sendOtp();
+
+        if ($this->error === '') {
+            session()->flash('resent', true);
+        }
+    }
+
     public function back(): void
     {
         $this->step = 'phone';

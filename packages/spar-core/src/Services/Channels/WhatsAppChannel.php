@@ -28,6 +28,34 @@ use Illuminate\Support\Facades\Log;
  */
 class WhatsAppChannel implements MessagingChannel
 {
+    /**
+     * Meta's id for the last message this instance sent (wamid...), so the
+     * caller can match later delivery reports to it. Null when nothing was sent.
+     */
+    public ?string $lastMessageId = null;
+
+    /**
+     * Send an approved template to a phone number that may not belong to any
+     * member yet (for example the login code on the counter flyer).
+     *
+     * @param  array<int, string>  $vars  Body variables, in order.
+     * @param  string|null  $button  Value for the template's first button (a link path, or the code for a copy-code button).
+     */
+    public function sendTemplateToPhone(string $phone, string $templateKey, array $vars, ?string $button = null): bool
+    {
+        $this->lastMessageId = null;
+
+        $name = $this->resolveTemplateName($templateKey);
+        if (! $this->enabled() || $name === null || trim($phone) === '') {
+            return false;
+        }
+
+        return $this->dispatch(null, $this->templateMessage($phone, $name, [
+            'vars' => $vars,
+            'button_link' => $button,
+        ]));
+    }
+
     public function key(): string
     {
         return 'whatsapp';
@@ -44,6 +72,8 @@ class WhatsAppChannel implements MessagingChannel
 
     public function send(SparPatient $patient, array $payload): bool
     {
+        $this->lastMessageId = null;
+
         $to = $patient->primaryPhone();
         if (!$this->enabled() || empty($to)) {
             return false;
@@ -57,7 +87,7 @@ class WhatsAppChannel implements MessagingChannel
             $templateName = $this->resolveTemplateName($template);
             if (!$templateName) {
                 Log::info('SPAR WhatsApp: proactive send outside 24h window with no approved template — deferring to fallback channel', [
-                    'spar_patient_id' => $patient->id,
+                    'spar_patient_id' => $patient?->id,
                     'template_key' => $template,
                 ]);
 
@@ -119,9 +149,11 @@ class WhatsAppChannel implements MessagingChannel
         // image on every send (else error #132012 "expected IMAGE, received
         // UNKNOWN"). Send one when a header image is configured (per-payload
         // override first, then the template-keyed config, then a global fallback).
+        // Per template only: a header on a template that has none (for example the
+        // login code) makes Meta refuse the message. The onboarding template's
+        // config entry already falls back to SPAR_WA_HEADER_IMAGE.
         $headerImage = $payload['header_image']
-            ?? config("spar.whatsapp.header_images.{$templateName}")
-            ?? config('spar.whatsapp.header_image');
+            ?? config("spar.whatsapp.header_images.{$templateName}");
 
         if (!empty($headerImage)) {
             $components[] = [
@@ -168,7 +200,7 @@ class WhatsAppChannel implements MessagingChannel
 
     // ---- drivers ------------------------------------------------------------
 
-    private function dispatch(SparPatient $patient, array $message): bool
+    private function dispatch(?SparPatient $patient, array $message): bool
     {
         return match ($this->driver()) {
             'cloud_api' => $this->sendViaCloudApi($patient, $message),
@@ -180,12 +212,14 @@ class WhatsAppChannel implements MessagingChannel
      * Log driver — no network, no creds. Records exactly what WOULD be sent so
      * the flow is fully testable/demoable before Meta onboarding completes.
      */
-    private function sendViaLog(SparPatient $patient, array $message): bool
+    private function sendViaLog(?SparPatient $patient, array $message): bool
     {
         Log::channel(config('logging.channels.spar_audit') ? 'spar_audit' : 'stack')->info(
             'SPAR WhatsApp (log driver) — would send',
-            ['spar_patient_id' => $patient->id, 'message' => $message]
+            ['spar_patient_id' => $patient?->id, 'message' => $message]
         );
+
+        $this->lastMessageId = 'log-' . bin2hex(random_bytes(8));
 
         return true;
     }
@@ -193,7 +227,7 @@ class WhatsAppChannel implements MessagingChannel
     /**
      * Meta Cloud API driver. POSTs to the WABA phone number's /messages edge.
      */
-    private function sendViaCloudApi(SparPatient $patient, array $message): bool
+    private function sendViaCloudApi(?SparPatient $patient, array $message): bool
     {
         $phoneNumberId = config('spar.whatsapp.phone_number_id');
         $token = config('spar.whatsapp.token');
@@ -201,7 +235,7 @@ class WhatsAppChannel implements MessagingChannel
 
         if (empty($phoneNumberId) || empty($token)) {
             Log::warning('SPAR WhatsApp cloud_api driver missing phone_number_id/token — cannot send', [
-                'spar_patient_id' => $patient->id,
+                'spar_patient_id' => $patient?->id,
             ]);
 
             return false;
@@ -213,11 +247,13 @@ class WhatsAppChannel implements MessagingChannel
                 ->post("https://graph.facebook.com/{$version}/{$phoneNumberId}/messages", $message);
 
             if ($response->successful()) {
+                $this->lastMessageId = (string) ($response->json('messages.0.id') ?? '') ?: null;
+
                 return true;
             }
 
             Log::error('SPAR WhatsApp cloud_api send failed', [
-                'spar_patient_id' => $patient->id,
+                'spar_patient_id' => $patient?->id,
                 'status' => $response->status(),
                 'error' => $response->json('error.message') ?? $response->body(),
             ]);
@@ -225,7 +261,7 @@ class WhatsAppChannel implements MessagingChannel
             return false;
         } catch (\Throwable $e) {
             Log::error('SPAR WhatsApp cloud_api exception', [
-                'spar_patient_id' => $patient->id,
+                'spar_patient_id' => $patient?->id,
                 'error' => $e->getMessage(),
             ]);
 

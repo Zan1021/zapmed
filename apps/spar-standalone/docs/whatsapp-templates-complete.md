@@ -1,6 +1,6 @@
 # SPAR WhatsApp: complete template pack and setup instructions
 
-Written 9 Dec 2026 by Naz. **Supersedes** `whatsapp-templates.md` (which listed only 4 templates).
+Written 9 Dec 2026 by Naz, updated 15:40 (WhatsApp is now the main channel: `otp_code` is required, webhook added). **Supersedes** `whatsapp-templates.md` (which listed only 4 templates).
 This is the full list of every message the SPAR system can send, so the new WhatsApp number can be set up once, correctly.
 
 For Craig: section 1 is what to do on the new number, section 2 is the templates to create. Send us the items in section 3 when done.
@@ -155,12 +155,24 @@ Tap below to open your tracker.
 - **Footer:** Reply STOP to opt out at any time.
 - Meta may question a body that is mostly a variable. If rejected, add one more fixed sentence before {{3}}.
 
-### 2.13 `otp_code`: login code (NEW, optional, replaces the SMS code)
+### 2.13 `otp_code`: login code (NEW, **REQUIRED**)
 - **Category:** Authentication. Meta fixes the wording; choose the standard "copy code" button.
 - **Body (Meta standard):** `{{1}} is your verification code.` with "Copy code" button and expiry of 10 minutes.
-- Only create this if you want login codes by WhatsApp. SMS stays the default.
+- **Required** since 9 Dec: WhatsApp is the main channel. Members get this code when they scan the counter flyer, the counter QR, or open their link. Without it they cannot sign in while SMS is not working.
+- Button: choose **Copy code** (one-tap autofill is optional). The system sends the code as the body variable and as the button value.
 
 ---
+
+## 2b. Delivery reports and replies (webhook) - please switch this on
+
+This lets the system show "delivered", "read" or "not delivered" next to each invite, and stops messages to anyone who replies STOP.
+
+1. In the Meta developer app (Zapmed-Notifications) open **WhatsApp > Configuration > Webhook**.
+2. **Callback URL:** `https://spar.zapmed.africa/webhooks/spar-whatsapp`
+3. **Verify token:** the random text Naz gives you privately (Captain Zan passes it on). Paste it exactly.
+4. Press **Verify and save**. It only succeeds once our side has the same token.
+5. Under **Webhook fields**, subscribe to **messages** (this one field carries both delivery reports and replies).
+6. Make sure the new SPAR WhatsApp number's account (WABA) is subscribed to the app (it is when the number is added through the same app).
 
 ## 3. What to send back to us (Craig)
 
@@ -169,9 +181,12 @@ Tap below to open your tracker.
 3. A confirmation that each template in section 2 shows **Approved** (or the rejection reason).
 4. The **template names** exactly as created, if any differ from section 2.
 5. The current **messaging limit** and **quality rating**.
+6. The **App secret** of the Meta app (App settings > Basic > App secret). Send it privately. Without it the system refuses every delivery report, on purpose.
+7. Confirmation that the webhook in section 2b says **Verified**.
 
 We then:
 - put them in the SPAR settings (`SPAR_WHATSAPP_PHONE_NUMBER_ID`, `SPAR_WHATSAPP_TOKEN`, `SPAR_WA_TPL_*`),
+- set `SPAR_WHATSAPP_APP_SECRET`, `SPAR_WHATSAPP_WEBHOOK_VERIFY_TOKEN` and `SPAR_WHATSAPP_ALLOWLIST=0832810909` (pilot: only Captain Zan's phone at first),
 - run `php artisan spar:whatsapp-test 0832810909 --template=<name>` for each template,
 - and only then switch the driver from `log` to `cloud_api`.
 
@@ -184,4 +199,4 @@ We then:
 
 ## 5. Not covered here
 - Messages from the main ZapMed telehealth app (separate WhatsApp setup).
-- Incoming messages (a member replying STOP or asking a question). Needs a webhook; on the task list.
+- Answering members' questions sent by WhatsApp (replies are not shown to staff yet; STOP is handled).

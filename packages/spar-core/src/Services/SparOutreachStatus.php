@@ -98,6 +98,8 @@ class SparOutreachStatus
             'actor_id' => $meta['actor_id'] ?? null,
             'result' => $meta['result'] ?? null,
             'detail' => isset($meta['detail']) ? mb_substr((string) $meta['detail'], 0, 255) : null,
+            'provider_message_id' => $meta['provider_message_id'] ?? null,
+            'delivery_status' => isset($meta['provider_message_id']) ? 'sent' : null,
         ]);
 
         $this->refresh($patient->refresh());

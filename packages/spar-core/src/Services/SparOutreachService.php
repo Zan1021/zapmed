@@ -136,7 +136,7 @@ class SparOutreachService
             return $fail('channel_unavailable');
         }
 
-        if ($channel === 'whatsapp' && ! $this->whatsappAllows((string) $patient->primaryPhone())) {
+        if ($channel === 'whatsapp' && ! app(SparWhatsAppAllowList::class)->allows((string) $patient->primaryPhone())) {
             return $fail('not_allowed');
         }
 
@@ -174,6 +174,8 @@ class SparOutreachService
 
         $this->status->record($patient, $isReminder ? 'reminder_sent' : 'invite_sent', [
             'channel' => $channel, 'template_key' => $templateKey, 'actor_id' => $actorId, 'result' => 'accepted',
+            // WhatsApp reports delivery later; keep its id so the report can find this row.
+            'provider_message_id' => $impl instanceof WhatsAppChannel ? $impl->lastMessageId : null,
         ]);
 
         return ['ok' => true, 'reason' => null, 'channel' => $channel];
@@ -224,27 +226,6 @@ class SparOutreachService
         $name = config("spar.whatsapp.templates.{$key}");
 
         return is_string($name) && trim($name) !== '' ? $name : null;
-    }
-
-    /** While the real WhatsApp driver is on, only approved numbers may be messaged. */
-    private function whatsappAllows(string $phone): bool
-    {
-        if (config('spar.whatsapp.driver') !== 'cloud_api') {
-            return true; // 'log' driver never leaves the server
-        }
-
-        $local = $this->phone->normalise($phone);
-        if ($local === null) {
-            return false;
-        }
-
-        foreach ((array) config('spar.whatsapp.allowlist', []) as $allowed) {
-            if ($this->phone->normalise((string) $allowed) === $local) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private function smsChannel(): ?MessagingChannel
