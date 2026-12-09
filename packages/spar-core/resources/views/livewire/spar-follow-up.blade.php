@@ -144,8 +144,8 @@
                             <td class="px-4 py-3 text-gray-600">{{ $claim->pharmacy?->name }}</td>
                             <td class="px-4 py-3 text-gray-600">{{ $claim->created_at->diffForHumans() }}</td>
                             <td class="px-4 py-3 text-right whitespace-nowrap">
-                                <button wire:click="startMatch({{ $claim->id }})" class="text-green-700 font-medium hover:text-green-800">Match to a member</button>
-                                <button wire:click="rejectClaim({{ $claim->id }})" wire:confirm="Dismiss this request?" class="ml-3 text-gray-500 hover:text-gray-700">Dismiss</button>
+                                <button type="button" wire:click="startMatch({{ $claim->id }})" class="inline-flex items-center rounded-lg bg-green-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-700">Match to a member</button>
+                                <button type="button" wire:click="rejectClaim({{ $claim->id }})" wire:confirm="Dismiss this request?" class="ml-2 inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50">Dismiss</button>
                             </td>
                         </tr>
                     @empty
@@ -214,28 +214,33 @@
                             </td>
                             <td class="px-4 py-3 text-gray-600 whitespace-nowrap">{{ $last ? \Illuminate\Support\Carbon::parse($last)->format('j M Y') : '—' }}</td>
                             <td class="px-4 py-3">
-                                <span class="text-xs font-medium px-2 py-0.5 rounded-full {{ $statusClass }}">{{ $statusLabel }}</span>
+                                <span class="text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap {{ $statusClass }}">{{ $statusLabel }}</span>
                                 @if($patient->outreach_last_at)
                                     <div class="text-xs text-gray-400 mt-1">{{ $patient->outreach_last_at->format('j M') }}</div>
                                 @endif
                             </td>
                             <td class="px-4 py-3 text-gray-600">{{ (int) $patient->outreach_attempts }} of {{ $maxMessages }}</td>
-                            <td class="px-4 py-3 text-right whitespace-nowrap">
-                                <button wire:click="edit({{ $patient->id }})" class="text-green-700 font-medium hover:text-green-800">Capture</button>
-                                @if($blocked === null)
-                                    <button wire:click="sendOne({{ $patient->id }})" wire:loading.attr="disabled"
-                                            class="ml-3 text-blue-700 font-medium hover:text-blue-800">
-                                        {{ (int) $patient->outreach_attempts > 0 ? 'Send reminder' : 'Send invite' }}
-                                    </button>
-                                @elseif(! in_array($blocked, ['already_done', 'dependant'], true))
-                                    <span class="ml-3 text-xs text-gray-400" title="{{ $service::REASONS[$blocked] ?? '' }}">{{ $service::REASONS[$blocked] ?? '' }}</span>
-                                @endif
-                                @if(! in_array($status, ['completed', 'declined', 'do_not_contact'], true))
-                                    <button wire:click="showQr({{ $patient->id }})" class="ml-3 text-gray-700 hover:text-gray-900">Counter QR</button>
-                                @endif
-                                <button wire:click="openNote({{ $patient->id }})" class="ml-3 text-gray-500 hover:text-gray-700">Note</button>
-                                <button wire:click="toggleDoNotContact({{ $patient->id }})"
-                                        class="ml-3 text-gray-400 hover:text-red-700">{{ $patient->do_not_contact ? 'Allow messages' : 'Do not contact' }}</button>
+                            <td class="px-4 py-3">
+                                <div class="flex flex-wrap justify-end gap-2">
+                                    <button type="button" wire:click="edit({{ $patient->id }})"
+                                            class="inline-flex items-center rounded-lg border border-green-600 bg-white px-3 py-1.5 text-xs font-semibold text-green-700 hover:bg-green-50">Capture</button>
+                                    @if($blocked === null)
+                                        <button type="button" wire:click="sendOne({{ $patient->id }})" wire:loading.attr="disabled"
+                                                class="inline-flex items-center rounded-lg bg-green-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-700 disabled:opacity-50">
+                                            {{ (int) $patient->outreach_attempts > 0 ? 'Send reminder' : 'Send invite' }}
+                                        </button>
+                                    @elseif(! in_array($blocked, ['already_done', 'dependant'], true))
+                                        <span class="inline-flex items-center rounded-lg bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-500" title="{{ $service::REASONS[$blocked] ?? '' }}">{{ $service::REASONS[$blocked] ?? '' }}</span>
+                                    @endif
+                                    @if(! in_array($status, ['completed', 'declined', 'do_not_contact'], true))
+                                        <button type="button" wire:click="showQr({{ $patient->id }})"
+                                                class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50">Counter QR</button>
+                                    @endif
+                                    <button type="button" wire:click="openNote({{ $patient->id }})"
+                                            class="inline-flex items-center rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50">Note</button>
+                                    <button type="button" wire:click="toggleDoNotContact({{ $patient->id }})"
+                                            class="inline-flex items-center rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50">{{ $patient->do_not_contact ? 'Allow messages' : 'Do not contact' }}</button>
+                                </div>
                             </td>
                         </tr>
                     @empty
