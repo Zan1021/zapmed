@@ -65,7 +65,7 @@
 .zapmed-home #why-zapmed .why-chart-v2 text{fill:#203E3E;font-weight:700}
 /* Two-thirds desktop calculator size, with full-size mobile controls. */
 @media(min-width:900px){
-.zapmed-home #calculators.calculators.compact-pair{zoom:.6666667;width:150%;max-width:none}
+.zapmed-home #calculators.calculators.compact-pair{zoom:.6666667;width:100%;max-width:none}
 }
 .zapmed-home #membership .membership-grid{max-width:1120px!important;gap:30px!important}
 .zapmed-home #membership .membership-grid article h3{text-transform:none!important;letter-spacing:0!important;font-size:18px!important}
