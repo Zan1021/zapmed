@@ -215,7 +215,7 @@
                         </li>
                         <li>
                             <span class="zm-mega-dot" aria-hidden="true"></span>
-                            <span><strong>Care plans from R349/mo</strong>Or book a once-off consultation with no lock-in.</span>
+                            <span><strong>Care plans from R220/month</strong>Cancel at anytime.</span>
                         </li>
                     </ul>
                 </div>
