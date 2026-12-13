@@ -136,7 +136,7 @@ addEventListener('DOMContentLoaded', () => {
 </script>
 <script>
 addEventListener('DOMContentLoaded', () => {
-  const reviews = {"Chris":{"name":"Michelle Oppenshaw -CHOREOGRAP","quote":"quick, convenient, and smooth.","date":"19 June 2026","url":"https://www.trustpilot.com/reviews/6a35592492c9f65acb0b1e5a"},"Michelle Oppenshaw -CHOREOGRAP":{"name":"Michelle Oppenshaw -CHOREOGRAP","quote":"quick, convenient, and smooth.","date":"19 June 2026","url":"https://www.trustpilot.com/reviews/6a35592492c9f65acb0b1e5a"},"Tyra":{"name":"Tyra","quote":"fast, discreet, and incredibly convenient.","date":"18 June 2026","url":"https://www.trustpilot.com/reviews/6a33f125275811c74462b8c2"},"Elzeri De Lange":{"name":"Elzeri De Lange","quote":"Excellent, friendly and speedy customer service.","date":"17 July 2026"},"Romain":{"name":"Romain","quote":"Amazing service","date":"25 April 2026"},"Elzaan Pretorius":{"name":"Elzaan Pretorius","quote":"SUPER fast delivery!","date":"31 January 2026"},"Natasha Bailie":{"name":"Natasha Bailie","quote":"patient and professional.","date":"2 June 2026"}};
+  const reviews = {"Chris":{"name":"Michelle Oppenshaw","quote":"quick, convenient, and smooth.","date":"19 June 2026","url":"https://www.trustpilot.com/reviews/6a35592492c9f65acb0b1e5a"},"Michelle Oppenshaw -CHOREOGRAP":{"name":"Michelle Oppenshaw","quote":"quick, convenient, and smooth.","date":"19 June 2026","url":"https://www.trustpilot.com/reviews/6a35592492c9f65acb0b1e5a"},"Tyra":{"name":"Tyra","quote":"fast, discreet, and incredibly convenient.","date":"18 June 2026","url":"https://www.trustpilot.com/reviews/6a33f125275811c74462b8c2"},"Elzeri De Lange":{"name":"Elzeri De Lange","quote":"Excellent, friendly and speedy customer service.","date":"17 July 2026"},"Romain":{"name":"Romain","quote":"Amazing service","date":"25 April 2026"},"Elzaan Pretorius":{"name":"Elzaan Pretorius","quote":"SUPER fast delivery!","date":"31 January 2026"},"Natasha Bailie":{"name":"Natasha Bailie","quote":"patient and professional.","date":"2 June 2026"}};
   const updateReviewText = () => {
     document.querySelectorAll('#reviews .review-card').forEach(card => {
       const heading = card.querySelector('h3');
@@ -159,3 +159,33 @@ addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('#reviews-a, #reviews-b').forEach(row => observer.observe(row, {childList:true}));
 });
 </script>
+
+<style>
+/* Responsive home layout: preserve calculator scale and height. */
+.zapmed-home #categories{max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.zapmed-home #home .hero-content{transform:translateY(12px)!important}
+@media(min-width:900px){
+.zapmed-home #calculators.calculators.compact-pair{padding-inline:6vw;grid-template-columns:repeat(2,minmax(0,1fr))}
+.zapmed-home #calculators.compact-pair .panel{min-height:683.5px}
+}
+@media(max-width:899px){
+.zapmed-home #calculators.calculators.compact-pair{width:100%;max-width:100%;grid-template-columns:1fr;padding-inline:clamp(16px,4vw,36px)}
+.zapmed-home #calculators .panel{min-width:0}
+}
+@media(max-width:680px){
+.zapmed-home #home .hero-content{top:calc(12% + 330px)!important;transform:none!important}
+.zapmed-home #home{min-height:740px}
+.zapmed-home #home .hero-cta-row{flex-wrap:wrap}
+.zapmed-home #calculators .two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.zapmed-home #calculators input{max-width:100%;min-width:0}
+.zapmed-home #membership .membership-grid{grid-template-columns:minmax(0,1fr)!important}
+.zapmed-home #membership .membership-grid>img{max-width:220px}
+.zapmed-home .newsletter-form{min-width:0}
+.zapmed-home .newsletter-form input{min-width:0}
+}
+@media(max-width:380px){
+.zapmed-home #home .hero-content{width:100%;padding-inline:16px}
+.zapmed-home #home .hero-promise strong{font-size:clamp(64px,22vw,84px)}
+.zapmed-home #home .hero-promise .promise-lines{font-size:clamp(21px,6.7vw,26px)}
+}
+</style>
