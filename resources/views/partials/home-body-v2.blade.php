@@ -162,7 +162,7 @@ addEventListener('DOMContentLoaded', () => {
 
 <style>
 /* Responsive home layout: preserve calculator scale and height. */
-.zapmed-home #categories{max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.zapmed-home #categories{max-width:100%;min-width:0;overflow-x:auto!important;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 .zapmed-home #home .hero-content{transform:translateY(12px)!important}
 @media(min-width:900px){
 .zapmed-home #calculators.calculators.compact-pair{padding-inline:6vw;grid-template-columns:repeat(2,minmax(0,1fr))}
