@@ -202,7 +202,7 @@
 
             <aside class="zm-mega-aside">
                 <div>
-                    <p class="zm-mega-eyebrow">How ZapMed Works</p>
+                    <p class="zm-mega-eyebrow">How Zapmed Works</p>
                     <h3>Doctor-led care,<br><em>delivered discreetly.</em></h3>
                     <ul class="zm-mega-points">
                         <li>
