@@ -1,2 +1,17 @@
 User-agent: *
-Disallow: /
+Allow: /
+
+# Private / authenticated areas — not for indexing
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /doctor
+Disallow: /onboarding
+Disallow: /book
+Disallow: /appointments
+Disallow: /subscription
+Disallow: /prescriptions
+Disallow: /payment
+Disallow: /profile
+Disallow: /livewire/
+
+Sitemap: https://zapmed.co.za/sitemap.xml
