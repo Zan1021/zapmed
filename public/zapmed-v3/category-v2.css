@@ -1330,3 +1330,18 @@ body.cat-v2:has(.cat-hero[style*="/mens-health/"]) .cat-hero{padding-top:clamp(5
 body.cat-v2:has(.cat-hero[style*="/mens-health/"]) .cat-hero-grid{min-height:clamp(380px,33vw,500px);align-items:center}
 body.cat-v2:has(.cat-hero[style*="/mens-health/"]) .cat-hero-copy{padding:clamp(12px,2vw,28px) 0 clamp(24px,3vw,44px)}
 }
+
+/* Requested hero topic colours and care-team removal. */
+body:has(.cat-hero[style*="/mens-health/"]) {--topic-last:#617D8D;--topic-last-ink:#fff}
+body:has(.cat-hero[style*="/skincare/"]) {--topic-last:#DCE5DA;--topic-last-ink:#203E3E}
+body:has(.cat-hero[style*="/general-health/"]) {--topic-last:#2E767F;--topic-last-ink:#fff}
+body:has(.cat-hero:is([style*="/mens-health/"],[style*="/skincare/"],[style*="/general-health/"])) .cat-hero .topic-card{background:#F4F0E7!important;color:#203E3E!important;border:1px solid #203e3e17;backdrop-filter:none;padding:20px 18px 18px;border-radius:18px}
+body:has(.cat-hero:is([style*="/mens-health/"],[style*="/skincare/"],[style*="/general-health/"])) .cat-hero .topic-card strong{color:#203E3E!important}
+body:has(.cat-hero:is([style*="/mens-health/"],[style*="/skincare/"],[style*="/general-health/"])) .cat-hero .topic-card :is(small,.topic-link){color:#2E767F!important}
+body:has(.cat-hero:is([style*="/mens-health/"],[style*="/skincare/"],[style*="/general-health/"])) .cat-hero .topic-card-accent{background:var(--topic-last)!important}
+body:has(.cat-hero:is([style*="/mens-health/"],[style*="/skincare/"],[style*="/general-health/"])) .cat-hero .topic-card-accent :is(small,strong,.topic-link){color:var(--topic-last-ink)!important}
+body:has(.cat-hero[style*="/general-health/"]) .cat-hero .topic-card:is([href="/hair-loss"],[href="/skincare"]){display:none!important}
+body:has(.cat-hero:is([style*="/mens-health/"],[style*="/skincare/"],[style*="/general-health/"])) .cat-hero .topic-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.doctor-card:has(img[alt*="Frances Earle"]),#care-team #team>.doctor-profile:nth-child(3),#portraits>.doctor-profile:nth-child(3){display:none!important}
+@media(max-width:1100px){body:has(.cat-hero:is([style*="/mens-health/"],[style*="/skincare/"],[style*="/general-health/"])) .cat-hero .topic-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:580px){body:has(.cat-hero:is([style*="/mens-health/"],[style*="/skincare/"],[style*="/general-health/"])) .cat-hero .topic-row{grid-template-columns:1fr}}
