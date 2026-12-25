@@ -230,3 +230,27 @@ addEventListener('DOMContentLoaded',()=>{
 @media(max-width:680px){.zapmed-home #membership .membership-grid{grid-template-columns:minmax(0,1fr)!important}}
 </style>
 <style id="care-team-visibility">#care-team #team > .doctor-profile:nth-child(3){display:none!important}</style>
+
+<style id="review-hover-layout">
+.zapmed-home #pause-reviews{display:none!important}
+.zapmed-home #reviews .rail-head{margin-bottom:0!important}
+.zapmed-home #reviews .review-wrap{margin-top:0!important}
+.zapmed-home #reviews .controls{margin:8px 0 12px!important}
+.zapmed-home #reviews .review-row{margin-top:0!important}
+</style>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+ const section=document.querySelector('#reviews'),button=document.querySelector('#pause-reviews');
+ if(!section||!button)return;
+ let hover=false,focus=false,restore=false;
+ function update(){
+  const hold=hover||focus;
+  if(hold&&!restore&&button.getAttribute('aria-pressed')!=='true'){button.click();restore=true;}
+  else if(!hold&&restore){if(button.getAttribute('aria-pressed')==='true')button.click();restore=false;}
+ }
+ section.addEventListener('mouseenter',()=>{hover=true;update();});
+ section.addEventListener('mouseleave',()=>{hover=false;update();});
+ section.addEventListener('focusin',()=>{focus=true;update();});
+ section.addEventListener('focusout',event=>{focus=section.contains(event.relatedTarget);update();});
+});
+</script>
