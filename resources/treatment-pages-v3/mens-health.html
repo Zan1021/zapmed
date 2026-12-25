@@ -67,7 +67,13 @@ body .zapmed-trustpilot{background:#fff!important}
 body #closing{background:#fff!important}
 body #newsletter{background:#F4F0E7!important}
 </style>
-</head>
+<style id="mens-closing-integrated">
+body.cat-v2 #closing{position:relative;overflow:hidden;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,4vw,60px);padding-bottom:0;border:0;border-radius:0;box-shadow:none}
+body.cat-v2 #closing .closing-copy{position:relative;z-index:1;padding-bottom:clamp(40px,6vw,90px)}
+body.cat-v2 #closing .closing-photo-wrap{align-self:end;justify-self:end;width:100%;max-width:660px;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none;background:transparent;overflow:visible}
+body.cat-v2 #closing .closing-photo-wrap img{display:block;width:100%;height:auto;max-height:660px;object-fit:contain;object-position:center bottom;border:0;border-radius:0;box-shadow:none;mask-image:linear-gradient(to bottom,#000 90%,transparent 100%)}
+@media(max-width:860px){body.cat-v2 #closing{grid-template-columns:1fr;gap:16px}body.cat-v2 #closing .closing-copy{padding-bottom:0}body.cat-v2 #closing .closing-photo-wrap{justify-self:center;max-width:480px}}
+</style></head>
 <body class="cat-v2">
 
 <header class="v2-header">
@@ -194,7 +200,7 @@ body #newsletter{background:#F4F0E7!important}
       </article>
 
       <article class="concern-card">
-        <div class="concern-photo"><img src="/zapmed-v3/mens-health/mh-concern-other.webp" alt="Not sure where to start? portrait" loading="lazy"></div>
+        <div class="concern-photo"><img src="/zapmed-v3/mens-health/mh-notsure-new.jpg?v=20261225" alt="Not sure where to start? portrait" loading="lazy"></div>
         <div class="concern-body">
           <h3>Not sure where to start?</h3>
           <details class="bv-more">
@@ -375,7 +381,7 @@ body #newsletter{background:#F4F0E7!important}
       <a class="pill primary" href="https://app.zapmed.co.za/login/">Get started</a>
     </div>
     <div class="closing-photo-wrap">
-      <img src="/mockup-assets/mens-laughing-v3.webp" alt="Men’s lifestyle portrait" loading="lazy">
+      <img src="/zapmed-v3/mens-health/mh-closing-new.png?v=20261225" alt="Men’s lifestyle portrait" loading="lazy">
     </div>
   </section>
 
