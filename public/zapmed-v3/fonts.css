@@ -33,3 +33,9 @@
   font-display: swap;
   src: url(assets/brand-font-4.ttf) format('truetype');
 }
+
+/* Shared review layout: pause on hover is handled by each review row. */
+body .zapmed-trustpilot .zt-pause{display:none!important}
+body .zapmed-trustpilot .zt-head{margin-bottom:0!important}
+body .zapmed-trustpilot .zt-controls{margin:8px 0 12px!important}
+body .zapmed-trustpilot .zt-row{margin-top:0!important}
