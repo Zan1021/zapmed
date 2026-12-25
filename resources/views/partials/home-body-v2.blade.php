@@ -229,3 +229,4 @@ addEventListener('DOMContentLoaded',()=>{
 }
 @media(max-width:680px){.zapmed-home #membership .membership-grid{grid-template-columns:minmax(0,1fr)!important}}
 </style>
+<style id="care-team-visibility">#care-team #team > .doctor-profile:nth-child(3){display:none!important}</style>
