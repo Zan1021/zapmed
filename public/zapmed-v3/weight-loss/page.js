@@ -8,7 +8,7 @@ document.querySelector('#portraits').innerHTML = staff.map(([name,role],i) =>
 const rows = [
   ['Convenience','Online doctor consultation','In-person appointment'],
   ['Expertise','Weight-loss care with dietitian support','General practitioner assessment'],
-  ['Cost','R450 per month','R800–R1,200 per visit'],
+  ['Cost','R499 per month','R800–R1,200 per visit'],
   ['Follow-ups','Care-team messaging between visits','Further appointments may carry a fee'],
   ['Delivery','Monthly delivery included','Availability and fees vary'],
   ['Support','Nutrition and habit coaching the whole way.','Support depends on the practice']
