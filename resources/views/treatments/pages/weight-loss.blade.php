@@ -52,7 +52,7 @@
             <div class="mt-8 bg-white rounded-2xl shadow-lg border border-gray-100 p-8 max-w-md mx-auto">
                 <p class="text-sm font-semibold text-zapmed-600 uppercase tracking-wide">Subscription Service</p>
                 <div class="mt-4">
-                    <span class="text-4xl font-extrabold text-gray-900">R450</span>
+                    <span class="text-4xl font-extrabold text-gray-900">R499</span>
                     <span class="text-gray-500">/pm</span>
                 </div>
                 <p class="mt-4 text-sm text-gray-500">Treatment costs billed separately based on your prescribed medication and dosage.</p>
@@ -101,7 +101,7 @@
         <div class="max-w-4xl mx-auto">
             <div class="bg-zapmed-50 rounded-2xl p-8 border border-zapmed-100">
                 <p class="text-gray-700 leading-relaxed">
-                    Our weight-loss treatment offering allows you to consult with one of our Partner Doctors virtually (R700 for your first consultation) with a registered dietitian Health Coach alongside for R450 p.m. Have your prescribed medication discreetly delivered to your door, or ask your assigned Partner Doctor during your consultation to receive your prescription via email for free.
+                    Our weight-loss treatment offering allows you to consult with one of our Partner Doctors virtually (R700 for your first consultation) with a registered dietitian Health Coach alongside for R499 p.m. Have your prescribed medication discreetly delivered to your door, or ask your assigned Partner Doctor during your consultation to receive your prescription via email for free.
                 </p>
             </div>
         </div>
