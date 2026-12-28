@@ -33,7 +33,7 @@
             <div class="space-y-4">
                 <div class="bg-white rounded-xl p-4 border-2 border-zapmed-200">
                     <p class="text-sm font-semibold text-gray-900">Programme Fee</p>
-                    <p class="text-lg font-bold text-gray-900 mt-1">R450/month</p>
+                    <p class="text-lg font-bold text-gray-900 mt-1">R499/month</p>
                     <p class="text-xs text-gray-500 mt-1">Includes doctor, dietitian & coaching</p>
                 </div>
                 <div class="bg-white rounded-xl p-4 border border-gray-200">
