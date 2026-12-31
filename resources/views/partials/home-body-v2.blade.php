@@ -689,3 +689,28 @@ const endings=[['sexual wellbeing?','thinning hair?','weight so difficult?','lik
  setInterval(()=>{if(paused||button.hidden||document.hidden||rail.matches(':hover,:focus-within'))return;const r=rail.getBoundingClientRect();if(r.top>innerHeight||r.bottom<0)return;const next=cards.find(c=>!c.hidden&&c.getBoundingClientRect().left>r.left+10);rail.scrollTo({left:next?rail.scrollLeft+next.getBoundingClientRect().left-r.left:0,behavior:'smooth'})},6500);
 }if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(upgradeCare,150));else setTimeout(upgradeCare,150);window.addEventListener('load',upgradeCare)})();
 </script>
+<style id="editorial-coral-accents">
+/* Coral accents from the published editorial concept; home page only. */
+body:has(.zapmed-home){--zapmed-editorial-coral:#FF5B4D;--zapmed-editorial-coral-hover:#FF8377;--zapmed-editorial-coral-ink:#171717}
+body:has(.zapmed-home) nav.fixed a.bg-brand,
+.zapmed-home a.button.floating-start{background:var(--zapmed-editorial-coral)!important;border-color:var(--zapmed-editorial-coral)!important;color:var(--zapmed-editorial-coral-ink)!important;border-radius:9999px!important}
+body:has(.zapmed-home) nav.fixed a.bg-brand:hover,
+.zapmed-home a.button.floating-start:hover{background:var(--zapmed-editorial-coral-hover)!important;border-color:var(--zapmed-editorial-coral-hover)!important;color:var(--zapmed-editorial-coral-ink)!important}
+.zapmed-home #care h2.center::after{content:"";display:block;width:42px;height:3px;border-radius:3px;background:var(--zapmed-editorial-coral);margin:20px auto 0}
+.zapmed-home #care #care-search>span,
+.zapmed-home :is(#mens-health,#womens-health) .topic-search>span{color:var(--zapmed-editorial-coral)!important}
+.zapmed-home #care #care-search button,
+.zapmed-home :is(#mens-health,#womens-health) .topic-search button{background:var(--zapmed-editorial-coral)!important;color:var(--zapmed-editorial-coral-ink)!important;border-color:var(--zapmed-editorial-coral)!important;border-radius:50%!important}
+.zapmed-home #care #care-search button:hover,
+.zapmed-home :is(#mens-health,#womens-health) .topic-search button:hover{background:var(--zapmed-editorial-coral-hover)!important}
+.zapmed-home #care #care-search button svg,
+.zapmed-home :is(#mens-health,#womens-health) .topic-search button svg{stroke:currentColor}
+.zapmed-home #home .hero-cta:hover{box-shadow:0 0 0 2px var(--zapmed-editorial-coral)!important}
+/* Profiles have read-more controls instead of the concept's video buttons. */
+.zapmed-home #care-team #team .doctor-profile summary::before,
+.zapmed-home #care-team #team button.person h3::after{content:"›";display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--zapmed-editorial-coral);color:var(--zapmed-editorial-coral-ink);font:600 22px/1 Arial,sans-serif;vertical-align:middle}
+.zapmed-home #care-team #team .doctor-profile summary::before{margin-right:8px}
+.zapmed-home #care-team #team button.person h3::after{margin-left:6px}
+.zapmed-home #care-team #team details[open] summary::before{content:"−"}
+/* Keep category arrows, numbered steps, pricing, and BMI controls unchanged. */
+</style>
