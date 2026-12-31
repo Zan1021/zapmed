@@ -516,3 +516,29 @@ document.querySelector('.ed-filters').addEventListener('click',event=>{
  rail.scrollLeft=0;
 });
 </script>
+<style>
+#membership .plan-motion{margin:12px 0;border:1px solid #729d94;background:#f4f0e7;color:#203e3e;padding:8px 16px;border-radius:24px}
+#membership .plan-motion[hidden]{display:none}
+</style>
+<script>
+(() => {
+ const rail=document.querySelector('#membership .plans');
+ if(!rail)return;
+ const control=document.createElement('button');
+ control.type='button';control.className='plan-motion';
+ rail.after(control);
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ let paused=motion.matches;
+ function sync(){control.textContent=paused?'Play cards':'Pause cards';control.hidden=rail.scrollWidth<=rail.clientWidth+2}
+ control.onclick=()=>{paused=!paused;sync()};
+ new ResizeObserver(sync).observe(rail);
+ sync();
+ setInterval(()=>{
+  if(paused||control.hidden||document.hidden||rail.matches(':hover,:focus-within'))return;
+  const box=rail.getBoundingClientRect();
+  if(box.bottom<=0||box.top>=innerHeight)return;
+  const next=Array.from(rail.children).find(card=>card.getBoundingClientRect().left>box.left+8);
+  rail.scrollTo({left:next?rail.scrollLeft+next.getBoundingClientRect().left-box.left:0,behavior:motion.matches?'instant':'smooth'});
+ },6500);
+})();
+</script>
