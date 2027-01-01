@@ -783,7 +783,7 @@ document.querySelectorAll('#care-team .meet-video-button').forEach(button=>{butt
 })});dialog?.querySelector('.profile-close')?.addEventListener('click',()=>dialog.close());
 })();
 </script><style id="editorial-benefit-final-placement">
-.zapmed-home #why-zapmed .why-grid.why-bento .why-editorial{width:auto!important;max-width:none!important;justify-self:stretch!important;align-self:stretch!important}
+.zapmed-home #why-zapmed .why-grid.why-bento .why-editorial{width:auto!important;max-width:none!important;justify-self:stretch!important;align-self:stretch!important;inset:auto!important;transform:none!important}
 .zapmed-home #why-zapmed .why-grid .why-editorial.coach .why-cutout{top:auto!important;bottom:0!important;left:0!important;right:0!important;width:100%!important;height:58%!important;object-fit:contain!important;object-position:center bottom!important}
 @media(max-width:1100px){.zapmed-home #why-zapmed .why-grid .why-editorial.coach .why-cutout{height:44%!important}}
 </style>
